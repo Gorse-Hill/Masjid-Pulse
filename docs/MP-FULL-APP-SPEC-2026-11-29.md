@@ -189,6 +189,85 @@ lib/
 - The full Flutter app (Phase 1) remains the long-term worshipper surface and will reuse the same snapshot contract and alert logic.
 - Once the Flutter app is stable, the PWA alerts page can be retired or kept as a zero-install fallback.
 
+### 4.7.2 Flutter Setup Steps (Phase 1 — iOS First)
+
+**Goal:** Create a Flutter project that can receive salat alerts natively on iOS (and later Android), consuming the same DisplaySnapshot as the TV.
+
+**Prerequisites**
+- Flutter SDK installed (`flutter doctor` passes).
+- Xcode installed (for iOS).
+- Apple Developer account (for device testing / TestFlight).
+
+**Steps**
+
+1. **Create the project**
+   ```bash
+   flutter create masjid_pulse_mobile
+   cd masjid_pulse_mobile
+   ```
+
+2. **Add core dependencies** (`pubspec.yaml`)
+   ```yaml
+   dependencies:
+     flutter:
+       sdk: flutter
+     http: ^1.2.0
+     flutter_local_notifications: ^17.0.0
+     timezone: ^0.9.0
+     hive: ^2.2.3
+     hive_flutter: ^1.1.0
+     geolocator: ^12.0.0
+     flutter_qiblah: ^2.2.0
+   ```
+
+3. **Recommended folder structure**
+   ```
+   lib/
+   ├── main.dart
+   ├── app.dart
+   ├── core/theme, l10n, constants
+   ├── data/models/display_snapshot.dart
+   ├── data/local/snapshot_cache.dart
+   ├── domain/notification_scheduler.dart
+   ├── features/home, alerts, qibla, settings
+   └── services/snapshot_client.dart
+   ```
+
+4. **Snapshot client (example)**
+   ```dart
+   // services/snapshot_client.dart
+   Future<DisplaySnapshot> fetchSnapshot(String slug) async {
+     final res = await http.get(Uri.parse('https://your-api/snapshot/$slug'));
+     return DisplaySnapshot.fromJson(jsonDecode(res.body));
+   }
+   ```
+
+5. **On-device notification scheduling**
+   - Use `flutter_local_notifications` + `timezone`.
+   - On app start or snapshot update, schedule Adhan and Iqamah for the next 24–48 hours.
+   - Works offline once scheduled.
+
+6. **iOS setup**
+   - Open `ios/Runner.xcworkspace` in Xcode.
+   - Enable Push Notifications capability (even for local notifications).
+   - Add notification permission request on first launch.
+   - Run on a physical iPhone:
+     ```bash
+     flutter run
+     ```
+
+7. **Minimum Phase 1 features**
+   - Select mosque by slug or QR.
+   - Show today’s times from snapshot.
+   - Enable/disable salat alerts.
+   - Offline cache of last snapshot.
+   - Qibla compass (optional in first build).
+
+**Relationship to PWA**
+- Flutter is the reliable long-term path for phone alerts.
+- The PWA remains a zero-install fallback when served over HTTPS.
+- Both consume the same DisplaySnapshot contract.
+
 ### Success Criteria
 - Same times as TV within 60 s when online.
 - Usable after 24 h airplane mode.
