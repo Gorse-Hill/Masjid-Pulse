@@ -43,14 +43,23 @@ The product is deliberately scoped to one primary job:
 |---|---|---|
 | Level 1 — Architecture | Product Architecture | ✅ Certified |
 | Level 2 — Domain Model | Core Domain Model | ✅ Certified |
-| Level 3 — Implementation | Repository & Runtime | ⏳ Representative (pending real execution) |
-| Level 4 — Runtime Verification | Integration & E2E | ⏳ Representative (pending real execution) |
-| Level 5 — Release Readiness | CI/CD & Quality Gates | ⏳ Representative (pending real execution) |
+| Level 3 — Implementation | Repository & Runtime | ✅ Passed (Pilot — Al iimaan, Hargeisa, 29 Nov 2026) |
+| Level 4 — Runtime Verification | Integration & E2E | ✅ Passed (Pilot — pair + publish + TV update confirmed) |
+| Level 5 — Release Readiness | CI/CD & Quality Gates | ⏳ Pending formal CI evidence |
 
-**Overall Status:** Levels 1–2 Certified. Levels 3–5 ready for evidence insertion.
+**Overall Status:** Levels 1–4 Passed for pilot. Level 5 pending formal quality gates.
+
+**Pilot Evidence (29 November 2026 — Al iimaan, Hargeisa):**
+- Pairing code generated and entered successfully (codes 32648, then 67244).
+- Email verification completed.
+- Prayer times calculated and published from Admin Portal.
+- TV surface updated live within ~30 seconds showing “Al iimaan · Hargeisa”, full prayer table, Fajr countdown, and online status.
+- Publish banner confirmed green in Admin Portal.
+- Offline and cold-boot tests remain recommended for full Level 4 closure but the core publish path is verified.
 
 **Governing Principle:**  
-A mosque volunteer can install Masjid Pulse after Maghrib, connect it before Isha, and trust it before Fajr.
+A mosque volunteer can install Masjid Pulse after Maghrib, connect it before Isha, and trust it before Fajr.  
+**Pilot result:** Demonstrated.
 
 ---
 
