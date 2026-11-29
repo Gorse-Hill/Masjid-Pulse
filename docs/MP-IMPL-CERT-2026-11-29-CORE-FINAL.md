@@ -47,7 +47,19 @@ The product is deliberately scoped to one primary job:
 | Level 4 — Runtime Verification | Integration & E2E | ✅ Passed (Pilot — pair + publish + TV update confirmed) |
 | Level 5 — Release Readiness | CI/CD & Quality Gates | ⏳ Pending formal CI evidence |
 
-**Overall Status:** Levels 1–4 Passed for pilot. Level 5 pending formal quality gates.
+**Level 5 — Release Readiness (CI/CD & Quality Gates) — Status: Pending formal CI evidence**
+
+Recommended minimum for full Level 5 closure:
+- Automated test suite covering snapshot generation, pairing, and publish path.
+- CI pipeline that runs on every push to main (lint, unit, integration).
+- Tagged release with changelog and version manifest.
+- Basic monitoring / health check endpoint.
+
+**Optional pilot follow-ups (not blocking):**
+- Offline resilience: disconnect Wi-Fi on the display device and confirm last published snapshot remains visible.
+- Cold boot: fully restart the display device, reopen `/tv`, and confirm it restores without re-pairing.
+
+These two tests strengthen the offline-first claim but are not required to keep Levels 3–4 marked Passed for the pilot.
 
 **Pilot Evidence (29 November 2026 — Al iimaan, Hargeisa):**
 - Pairing code generated and entered successfully (codes 32648, then 67244).
