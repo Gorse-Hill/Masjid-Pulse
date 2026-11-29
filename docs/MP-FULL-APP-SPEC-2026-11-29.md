@@ -48,7 +48,7 @@ Update once in the Admin Portal, and the change reaches everywhere — TV screen
 | Android TV Display App | Prayer times, Iqamah, Jummah, announcements, slides | In Scope (enhanced) |
 | Worshipper Mobile App | Prayer times, salat alerts, Qibla, announcements, later donations/events | **Fully reintegrated (Phase 1 essential, Phase 2+ expanded)** |
 | Public Website + Widgets | Embeddable prayer times, events, donation links | In Scope (new) |
-| Donation System | Stripe-powered Zakat/Sadaqah with 0% platform fee | In Scope (new) |
+| Donation System | Local mobile-money (Zaad/EVC/Sahal) with 0% platform fee | In Scope (new) |
 | Events & Ticketing | Paid/free events with QR check-in | In Scope (new) |
 | Google Listing Sync | Automatic update of prayer times on Google Business | In Scope (new) |
 | MCP / AI Admin | Natural-language administration (optional) | Future |
@@ -59,7 +59,7 @@ Update once in the Admin Portal, and the change reaches everywhere — TV screen
 
 In addition to the certified Core entities (Mosque, PrayerSchedule, Jummah, Announcement, Slide, Device, DisplaySnapshot, AuditLog), the Full Application adds:
 
-- **Donation** (amount, type, recurring, Stripe reference, campaign)
+- **Donation** (amount, type, recurring, gateway reference, campaign)
 - **Event** (title, date, capacity, ticketing, QR check-in)
 - **WorshipperProfile** (optional, for saved mosques and notification preferences)
 - **WidgetConfiguration**
@@ -88,30 +88,30 @@ In addition to the certified Core entities (Mosque, PrayerSchedule, Jummah, Anno
 - Mosque finder (GPS).
 - Events feed and announcements.
 - Qibla compass.
-- Donation portal (Stripe).
+- Donation portal (local mobile money: Zaad / EVC Plus / Sahal).
 - Services hub (Nikkah, counseling — optional).
 - Multi-language support.
 
-### 4.4 Donations (Stripe Integration Review)
+### 4.4 Donations — Somaliland-First (Stripe Connect Removed)
 
-**Recommended model (aligned with CMZ and nonprofit best practice):**
-- **Stripe Connect (Standard or Express)** — each mosque links its own Stripe account. Funds flow **directly** to the mosque’s bank account. Masjid Pulse never holds or touches the money.
-- **0% platform fee** on the Core tier. Mosque keeps 100% of the gift minus only Stripe’s processing fee.
-- Donor option to **cover the processing fee** (calculated as `(gift + fixed_fee) / (1 - percentage)` so the mosque nets the intended amount).
-- Support one-time and recurring donations via Stripe Billing / Subscriptions.
-- Campaign pages + QR codes that can be displayed on the TV surface.
+**Stripe Connect is not available for Somaliland.**  
+Somalia/Somaliland is not on Stripe’s supported countries list. A mosque based in Hargeisa cannot open a Stripe account or receive Stripe Connect payouts. Therefore Stripe Connect is removed from the recommended path.
 
-**Fee reality (as of late 2026, subject to change):**
-- Standard card rate: ~2.9% + $0.30 (US domestic). International and Amex higher.
-- Nonprofit discounted rate (where available, typically 2.2% + $0.30): requires verified nonprofit status and ≥80% of volume from tax-deductible donations. Availability is region-limited (primarily US, UK, AU, NZ, parts of Europe).
-- ACH / bank debit: lower percentage with a cap (often 0.8% capped at $5).
-- **Somaliland / Horn of Africa note:** Stripe availability and nonprofit rates vary by country. Local banking and payout corridors must be validated before promising donations. Alternative local payment methods may be required as a Phase 2+ extension.
+**Recommended model for Somaliland mosques:**
+- Integrate a local mobile-money gateway that supports **Zaad (Telesom)**, **EVC Plus**, and **Sahal**.
+- Preferred gateways: WaafiPay, Sifalo Pay, or equivalent that aggregates these wallets.
+- Funds settle directly to the mosque’s local wallet or bank account.
+- **0% platform fee** on the Core tier. Mosque keeps 100% of the gift minus only the gateway’s processing fee.
+- Donor flow: enter Zaad/EVC number → confirm on phone → automatic receipt.
+
+**Optional international/diaspora path (not primary):**
+- For donors outside Somaliland, a separate Stripe Checkout or merchant-of-record link may be offered, with manual or hawala-style settlement to the mosque. This is secondary and must not be presented as the default.
 
 **Implementation notes:**
-- Use Stripe’s hosted Checkout or Payment Element so card data never touches Masjid Pulse servers (PCI SAQ-A).
-- Store only the Stripe Customer ID, PaymentIntent/Subscription ID, and amount — never raw card data.
-- Webhooks for `payment_intent.succeeded`, `invoice.paid`, `customer.subscription.updated` to update Donation records and send receipts.
-- Automatic email/SMS receipt with donation amount, date, and mosque name (tax-receipt wording to be confirmed per jurisdiction).
+- Store only gateway transaction IDs and donor phone/email — never sensitive payment credentials.
+- Webhooks or polling for payment confirmation.
+- Automatic SMS/email receipt with amount, date, and mosque name.
+- Campaign pages + QR codes that can be displayed on the TV surface (QR opens the mobile-money payment flow).
 
 ---
 
@@ -128,7 +128,7 @@ In addition to the certified Core entities (Mosque, PrayerSchedule, Jummah, Anno
 | Qibla compass | Yes | Yes |
 | Announcements (read-only) | Yes | Yes |
 | Offline mode | Yes — cache last snapshot | Yes |
-| Donations | No | Yes (Stripe Connect) |
+| Donations | No | Yes (local mobile-money gateway) |
 | Events / ticketing | No | Yes |
 | Multi-language (Somali + EN + AR) | Yes | Yes |
 
@@ -188,7 +188,7 @@ lib/
 | Admin Portal | Next.js / React (responsive) |
 | Mobile App | Flutter or React Native (or PWA first) |
 | TV App | Native Kotlin (Android TV) with Room local cache |
-| Payments | Stripe |
+| Payments | Local mobile-money gateway (Zaad / EVC Plus / Sahal via WaafiPay or equivalent). Stripe Connect removed for Somaliland. |
 | Sync | DisplaySnapshot pattern retained for TV reliability |
 | Hosting | Managed cloud (Vercel + managed Postgres) |
 
@@ -198,7 +198,7 @@ lib/
 
 | Tier | Price | Includes |
 |------|-------|----------|
-| Core | Free forever | Prayer times on TV/app/web, unlimited screens, single admin, announcements, basic events, Stripe donations (0% platform fee) |
+| Core | Free forever | Prayer times on TV/app/web, unlimited screens, single admin, announcements, basic events, local mobile-money donations (0% platform fee) |
 | Essentials | $7.99–$9.99/mo | Full-screen countdowns, prayer change reminders, Jummah highlighting |
 | Prayer+ | $9.99–$11.99/mo | Audio Athan, Salah blackout, Iqamah-only mode |
 | Community | $29.99/mo | All features + multi-admin |
@@ -213,7 +213,7 @@ lib/
 |-------|-------|--------------|
 | Phase 0 | Certified Core Display System | Already defined |
 | Phase 1 | Worshipper Mobile App (read-only prayer times + local notifications + Qibla + offline snapshot) — see §4.7 | Core proven in real mosques |
-| Phase 2 | Donations (Stripe Connect, 0% platform fee) + Events | Phase 1 stable |
+| Phase 2 | Donations (local mobile-money gateway: Zaad/EVC/Sahal, 0% platform fee) + Events | Phase 1 stable |
 | Phase 3 | Widgets + Google Listing Sync | Phase 2 stable |
 | Phase 4 | Multi-admin + Premium display features | Demand validated |
 
@@ -225,7 +225,7 @@ lib/
 |------|------------|
 | Feature bloat before Core is proven | Strict phasing; Core remains independently certifiable |
 | Competition with mature CMZ | Differentiate on offline reliability and Somaliland/Horn of Africa focus |
-| Payment compliance | Use Stripe only; no custom payment processing |
+| Payment compliance | Use licensed local mobile-money gateway; no custom payment processing |
 | Support load | Self-service first; community support channel |
 
 ---
@@ -240,7 +240,7 @@ The Full Spec is intentionally aligned with the current CMZ platform:
 - **API:** GraphQL
 - **AI:** MCP server (@cmzapp/cmz-mcp)
 - **TV:** Hardware-free (Android TV, Fire Stick, browser), code pairing, 9 languages
-- **Payments:** Stripe Connect, 0% platform fee (funds go direct to mosque)
+- **Payments:** Local mobile-money gateway (Zaad/EVC/Sahal). Stripe Connect not available for Somaliland.
 - **Free tier:** Genuinely usable (unlimited TVs, widgets, single admin, donations, events)
 - **Premium:** $7.99–$29.99/mo (audio Athan, multi-admin, advanced displays)
 - **Mobile app (iOS):** CMZ (ConnectMazjid) – Events — App Store ID 6446208222, 4.9/5 (56 ratings), free. Latest version 4.26.0 (Nov 2026). Confirmed features: prayer times + Adhan/Iqamah alerts, Qibla, masjid finder, events, Zakat/Sadaqah donations, Hijri calendar. Recent notes: GraphQL timeout fixes, DST handling, removed “Switch to Admin” on iOS.
