@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masjid Pulse — Salat Alerts</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #fff; margin: 0; padding: 24px; }
+    h1 { color: #22c55e; }
+    button { background: #22c55e; color: #000; border: none; padding: 16px 24px; font-size: 18px; border-radius: 12px; margin-top: 16px; }
+    .note { background: #1e293b; padding: 16px; border-radius: 8px; margin-top: 24px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Masjid Pulse Salat Alerts</h1>
+  <p>Receive Adhan and Iqamah notifications on your phone.</p>
+
+  <label>Mosque code / slug:<br>
+    <input id="slug" placeholder="e.g. al-iimaan" style="padding: 12px; width: 100%; margin-top: 8px; border-radius: 8px; border: none;">
+  </label>
+
+  <button onclick="enable()">Enable Salat Alerts</button>
+
+  <div class="note">
+    <strong>iOS tip:</strong> After enabling, tap the Share button → <em>Add to Home Screen</em>.  
+    Alerts work more reliably when the app is installed on your home screen.
+  </div>
+
+  <script src="/alerts.js"></script>
+  <script>
+    async function enable() {
+      const slug = document.getElementById('slug').value.trim();
+      if (!slug) return alert('Enter a mosque slug');
+      await enableSalatAlerts(slug);
+    }
+  </script>
+</body>
+</html>
