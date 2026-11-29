@@ -160,6 +160,35 @@ lib/
 └── services/snapshot_client, location_service
 ```
 
+### 4.7.1 Interim — PWA Salat Alerts (Before Full Flutter App)
+
+**Purpose:** Deliver phone-based Adhan/Iqamah alerts quickly using the existing web stack, without waiting for the full Flutter app.
+
+**Scope (interim only):**
+- Public PWA page (e.g. `/alerts` or `/mosque/:slug`).
+- Fetches the same DisplaySnapshot the TV uses.
+- Requests notification permission.
+- Schedules local notifications for Adhan and Iqamah (next 24–48 hours).
+- Reschedules when a new snapshot is published.
+- “Add to Home Screen” prompt for better reliability.
+
+**How it works:**
+1. User opens the PWA and selects the mosque.
+2. PWA fetches the latest snapshot.
+3. Service Worker + Notification API schedule local alerts.
+4. Phone fires the notification even if the browser is in the background (best on Android Chrome; iOS requires home-screen install).
+5. On next open or background sync, the PWA refreshes and reschedules.
+
+**Limitations:**
+- iOS Safari has stricter background limits than Android.
+- Requires user permission and (on iOS) installation to the home screen.
+- No server push required for the basic version.
+
+**Relationship to Flutter:**
+- This PWA is an interim bridge so worshippers can receive alerts immediately.
+- The full Flutter app (Phase 1) remains the long-term worshipper surface and will reuse the same snapshot contract and alert logic.
+- Once the Flutter app is stable, the PWA alerts page can be retired or kept as a zero-install fallback.
+
 ### Success Criteria
 - Same times as TV within 60 s when online.
 - Usable after 24 h airplane mode.
