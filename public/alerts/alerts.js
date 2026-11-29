@@ -32,18 +32,33 @@ async function enableSalatAlerts(mosqueSlug) {
 }
 
 function showLimitationMessage() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const msg = document.createElement('div');
   msg.style.cssText = 'position:fixed;bottom:20px;left:20px;right:20px;background:#1e293b;color:#fff;padding:20px;border-radius:12px;font-size:15px;z-index:9999;';
-  msg.innerHTML = `
-    <strong>iOS Limitation</strong><br><br>
-    Notifications are not available in regular Safari over HTTP.<br><br>
-    <strong>To receive alerts on iPhone:</strong><br>
-    1. Tap the Share button (square with arrow) at the bottom of Safari.<br>
-    2. Tap <em>Add to Home Screen</em>.<br>
-    3. Open the app from your Home Screen.<br>
-    4. For full reliability, the page must also be served over HTTPS.<br><br>
-    <button onclick="this.parentElement.remove()" style="background:#22c55e;color:#000;border:none;padding:10px 16px;border-radius:8px;margin-top:8px;">Close</button>
-  `;
+
+  if (isIOS) {
+    msg.innerHTML = `
+      <strong>iOS Limitation</strong><br><br>
+      Notifications are not available in regular Safari over HTTP.<br><br>
+      <strong>To receive alerts on iPhone:</strong><br>
+      1. Tap the Share button (square with arrow) at the bottom of Safari.<br>
+      2. Tap <em>Add to Home Screen</em>.<br>
+      3. Open the app from your Home Screen.<br>
+      4. For full reliability, the page must also be served over HTTPS.<br><br>
+      <button onclick="this.parentElement.remove()" style="background:#22c55e;color:#000;border:none;padding:10px 16px;border-radius:8px;margin-top:8px;">Close</button>
+    `;
+  } else {
+    msg.innerHTML = `
+      <strong>Android: Notifications Blocked</strong><br><br>
+      This browser is not allowing notifications.<br><br>
+      <strong>Try this:</strong><br>
+      1. Use Google Chrome (not another browser).<br>
+      2. Tap the three-dot menu → Settings → Site settings → Notifications.<br>
+      3. Make sure notifications are allowed for this site.<br>
+      4. Close this tab and reopen the page.<br><br>
+      <button onclick="this.parentElement.remove()" style="background:#22c55e;color:#000;border:none;padding:10px 16px;border-radius:8px;margin-top:8px;">Close</button>
+    `;
+  }
   document.body.appendChild(msg);
 }
 
