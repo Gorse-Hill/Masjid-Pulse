@@ -2,11 +2,11 @@
 **Mirrored Architecture from CMZ (ConnectMazjid)**
 
 **Document ID:** MP-FULL-APP-SPEC-2026-11-29  
-**Version:** 1.0-Draft  
-**Date:** 29 November 2026  
+**Version:** 1.2  
+**Date:** 30 November 2026  
 **Prepared By:** Masjid Pulse Engineering Team  
 **Classification:** Product Specification — Future Expansion  
-**Status:** Draft for Strategic Review  
+**Status:** Draft for Strategic Review — Mobile Fully Reintegrated  
 
 ---
 
@@ -17,12 +17,12 @@ This specification defines **Masjid Pulse Full Mosque Application** — a comple
 The system expands beyond the certified Core Display System into a unified platform where a single Admin Portal update reaches:
 
 - Android TV / Fire Stick displays  
-- Worshipper mobile app  
+- **Worshipper Mobile App (fully reintegrated — first-class surface)**  
 - Website widgets  
 - Google Business listing  
 - Donation and event surfaces  
 
-**Important:** This is a **future expansion specification**. It is not part of the certified v1.0 Core product. Implementation should only begin after the Core Display System has proven reliability in real mosques.
+**Mobile reintegration principle:** The worshipper mobile app is no longer a deferred afterthought. It is a first-class surface that consumes the same DisplaySnapshot as the TV, with local salat alerts as a core capability. Phase 1 delivers the essential mobile experience immediately after Core reliability is proven; later phases add donations and events without changing the snapshot contract.
 
 ---
 
@@ -46,7 +46,7 @@ Update once in the Admin Portal, and the change reaches everywhere — TV screen
 |---------|---------|---------------------|
 | Web Admin Portal | Single source of truth for all mosque data | In Scope |
 | Android TV Display App | Prayer times, Iqamah, Jummah, announcements, slides | In Scope (enhanced) |
-| Worshipper Mobile App | Prayer reminders, events, donations, Qibla, announcements | In Scope (new) |
+| Worshipper Mobile App | Prayer times, salat alerts, Qibla, announcements, later donations/events | **Fully reintegrated (Phase 1 essential, Phase 2+ expanded)** |
 | Public Website + Widgets | Embeddable prayer times, events, donation links | In Scope (new) |
 | Donation System | Stripe-powered Zakat/Sadaqah with 0% platform fee | In Scope (new) |
 | Events & Ticketing | Paid/free events with QR check-in | In Scope (new) |
@@ -92,10 +92,80 @@ In addition to the certified Core entities (Mosque, PrayerSchedule, Jummah, Anno
 - Services hub (Nikkah, counseling — optional).
 - Multi-language support.
 
-### 4.4 Donations
-- Stripe integration with 0% platform fee (mosque keeps 100% minus Stripe fees).
-- One-time and recurring donations.
-- Campaign pages and QR codes for TV/display.
+### 4.4 Donations (Stripe Integration Review)
+
+**Recommended model (aligned with CMZ and nonprofit best practice):**
+- **Stripe Connect (Standard or Express)** — each mosque links its own Stripe account. Funds flow **directly** to the mosque’s bank account. Masjid Pulse never holds or touches the money.
+- **0% platform fee** on the Core tier. Mosque keeps 100% of the gift minus only Stripe’s processing fee.
+- Donor option to **cover the processing fee** (calculated as `(gift + fixed_fee) / (1 - percentage)` so the mosque nets the intended amount).
+- Support one-time and recurring donations via Stripe Billing / Subscriptions.
+- Campaign pages + QR codes that can be displayed on the TV surface.
+
+**Fee reality (as of late 2026, subject to change):**
+- Standard card rate: ~2.9% + $0.30 (US domestic). International and Amex higher.
+- Nonprofit discounted rate (where available, typically 2.2% + $0.30): requires verified nonprofit status and ≥80% of volume from tax-deductible donations. Availability is region-limited (primarily US, UK, AU, NZ, parts of Europe).
+- ACH / bank debit: lower percentage with a cap (often 0.8% capped at $5).
+- **Somaliland / Horn of Africa note:** Stripe availability and nonprofit rates vary by country. Local banking and payout corridors must be validated before promising donations. Alternative local payment methods may be required as a Phase 2+ extension.
+
+**Implementation notes:**
+- Use Stripe’s hosted Checkout or Payment Element so card data never touches Masjid Pulse servers (PCI SAQ-A).
+- Store only the Stripe Customer ID, PaymentIntent/Subscription ID, and amount — never raw card data.
+- Webhooks for `payment_intent.succeeded`, `invoice.paid`, `customer.subscription.updated` to update Donation records and send receipts.
+- Automatic email/SMS receipt with donation amount, date, and mosque name (tax-receipt wording to be confirmed per jurisdiction).
+
+---
+
+## 4.7 Worshipper Mobile App — Fully Reintegrated
+
+**Goal:** The worshipper mobile app is a first-class surface. It consumes the same DisplaySnapshot the TV uses and provides reliable salat alerts. Phase 1 delivers the essential experience; Phase 2+ adds donations and events without changing the snapshot contract.
+
+### Surfaces & Scope
+| Feature | Phase 1 (Essential) | Phase 2+ |
+|---------|---------------------|----------|
+| Prayer times + Iqamah (from snapshot) | Yes | Yes |
+| Salat alerts (Adhan/Iqamah) | Yes — on-device scheduling | Enhanced with optional server push |
+| Mosque finder / saved mosque | Yes | Yes |
+| Qibla compass | Yes | Yes |
+| Announcements (read-only) | Yes | Yes |
+| Offline mode | Yes — cache last snapshot | Yes |
+| Donations | No | Yes (Stripe Connect) |
+| Events / ticketing | No | Yes |
+| Multi-language (Somali + EN + AR) | Yes | Yes |
+
+### Recommended Architecture
+**Framework:** Flutter (primary). Single codebase, strong offline (Hive/Drift), proven in Islamic companion apps.  
+**Alternatives:** React Native or PWA-first.
+
+**Data flow:**
+1. User selects or is geolocated to a mosque that has published a DisplaySnapshot.
+2. App fetches or uses cached snapshot.
+3. Renders times, Iqamah rules, and announcements.
+4. Schedules salat alerts on-device from the snapshot (works offline).
+5. Background sync when online.
+
+**Key modules:** `SnapshotClient`, `PrayerCalculator` (fallback), `NotificationScheduler`, `QiblaService`, `MosqueRepository`.
+
+**Offline-first rules:** Last snapshot remains usable indefinitely. No blocking login required to view times.
+
+**Backend impact (minimal):** Public read endpoint for DisplaySnapshot + optional mosque directory. No new write paths for Phase 1.
+
+### Sample Flutter Structure
+```
+lib/
+├── main.dart
+├── core/theme, l10n (somali/en/ar), constants
+├── data/models (DisplaySnapshot, Mosque), repositories, local cache
+├── domain/prayer_calculator, notification_scheduler
+├── features/home, mosque_finder, qibla, settings, alerts
+└── services/snapshot_client, location_service
+```
+
+### Success Criteria
+- Same times as TV within 60 s when online.
+- Usable after 24 h airplane mode.
+- New user setup < 2 minutes (select mosque → see times → enable salat alerts).
+
+---
 
 ### 4.5 Events
 - Create free or paid events.
@@ -142,8 +212,8 @@ In addition to the certified Core entities (Mosque, PrayerSchedule, Jummah, Anno
 | Phase | Scope | Prerequisite |
 |-------|-------|--------------|
 | Phase 0 | Certified Core Display System | Already defined |
-| Phase 1 | Worshipper Mobile App (read-only prayer times + notifications) | Core proven in 10+ mosques |
-| Phase 2 | Donations + Events | Phase 1 stable |
+| Phase 1 | Worshipper Mobile App (read-only prayer times + local notifications + Qibla + offline snapshot) — see §4.7 | Core proven in real mosques |
+| Phase 2 | Donations (Stripe Connect, 0% platform fee) + Events | Phase 1 stable |
 | Phase 3 | Widgets + Google Listing Sync | Phase 2 stable |
 | Phase 4 | Multi-admin + Premium display features | Demand validated |
 
@@ -160,12 +230,22 @@ In addition to the certified Core entities (Mosque, PrayerSchedule, Jummah, Anno
 
 ---
 
-## 9. Decision Request
+## 10. CMZ Reference Summary (November 2026)
 
-Approve this Full Mosque Application Specification as the **strategic roadmap** for Masjid Pulse beyond the certified Core Display System.
+The Full Spec is intentionally aligned with the current CMZ platform:
 
-**Next step:**  
-After Core pilot success, initiate Phase 1 (Worshipper Mobile App) as a separate project with its own architecture and implementation certification.
+- **Developer:** MSA Software LLC (McKinney, Texas)
+- **Scale:** 800+ masjids (US, Canada, UK, Australia)
+- **Architecture:** Centralized Admin Portal → Mobile App + Masjid TV + Web Widgets + Google listing
+- **API:** GraphQL
+- **AI:** MCP server (@cmzapp/cmz-mcp)
+- **TV:** Hardware-free (Android TV, Fire Stick, browser), code pairing, 9 languages
+- **Payments:** Stripe Connect, 0% platform fee (funds go direct to mosque)
+- **Free tier:** Genuinely usable (unlimited TVs, widgets, single admin, donations, events)
+- **Premium:** $7.99–$29.99/mo (audio Athan, multi-admin, advanced displays)
+- **Mobile app (iOS):** CMZ (ConnectMazjid) – Events — App Store ID 6446208222, 4.9/5 (56 ratings), free. Latest version 4.26.0 (Nov 2026). Confirmed features: prayer times + Adhan/Iqamah alerts, Qibla, masjid finder, events, Zakat/Sadaqah donations, Hijri calendar. Recent notes: GraphQL timeout fixes, DST handling, removed “Switch to Admin” on iOS.
+
+Masjid Pulse Full retains the same “update once, sync everywhere” promise while adding offline-first reliability and Somali-language support as differentiators for the Horn of Africa.
 
 ---
 

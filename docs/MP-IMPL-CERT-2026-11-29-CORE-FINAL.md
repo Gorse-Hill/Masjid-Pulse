@@ -35,6 +35,8 @@ The product is deliberately scoped to one primary job:
 
 **Explicitly excluded from v1.0:** donations, public worshipper mobile app, events ticketing, CRM, finance, education, multi-branch enterprise features.
 
+**Note on mobile:** The certified Mobile Admin (PWA) is the volunteer management surface. The public Worshipper Mobile App (with salat alerts) is fully specified in the Full Application Specification as a first-class surface for Phase 1, consuming the same DisplaySnapshot.
+
 **Certification Status:**
 
 | Level | Name | Status |
@@ -56,33 +58,37 @@ A mosque volunteer can install Masjid Pulse after Maghrib, connect it before Ish
 
 ### Positioning Summary
 
-CMZ (ConnectMazjid) is the leading full mosque operating system (800+ masjids, free core tier, GraphQL + MCP AI admin, hardware-free TV pairing, Stripe donations at 0% platform fee).
+CMZ (ConnectMazjid), developed by MSA Software LLC (McKinney, Texas), is the leading full mosque operating system. It is trusted by 800+ masjids across the US, Canada, UK, and Australia. Its central promise is “update once, and the change reaches everywhere” — mobile app, TV displays, website widgets, and Google listing.
+
+The free CMZ Core plan is genuinely usable (unlimited TVs, widgets, single admin, Stripe Connect donations at 0% platform fee). Premium tiers ($7.99–$29.99/month) add audio Athan, multi-admin, and advanced display features. Technical stack includes a GraphQL API and an MCP server for AI-assisted administration. TV pairing is hardware-free (Android TV, Fire Stick, or browser).
 
 Masjid Pulse Core is positioned as the **reliability-first alternative** for committees that want one trustworthy screen before committing to a full institutional OS.
 
 | Dimension | CMZ (ConnectMazjid) | Masjid Pulse Core (v1.0) |
 |-----------|---------------------|--------------------------|
 | Primary focus | Full mosque OS (display + app + donations + events + widgets) | Narrow display system (TV + admin + offline reliability) |
-| Free tier | Genuinely usable (unlimited TVs, widgets, single admin, Stripe) | Explicitly free, zero cost, no ads |
-| TV pairing | Code-based (Android TV / Fire Stick / browser) | 5-digit code, offline-first |
-| Prayer times | Imam-set Iqamah | Manual entry primary + calculation methods |
-| Donations | Stripe-native, 0% platform fee | Explicitly out of scope for v1 |
-| Public app | Worshipper mobile app is core | Explicitly deferred (v2+) |
-| AI admin | MCP server | Not in v1 |
-| Business model | Freemium ($7.99–$29.99) | Free forever for core display |
+| Free tier | Genuinely usable (unlimited TVs, widgets, single admin, Stripe 0% platform fee) | Explicitly free, zero cost, no ads |
+| TV pairing | Code-based (Android TV / Fire Stick / browser), 9 display languages | 5-digit code, offline-first |
+| Prayer times | Imam-set Iqamah (not pure astronomical) | Manual entry primary + calculation methods |
+| Donations | Stripe Connect, 0% platform fee, funds go direct to mosque | Explicitly out of scope for v1 |
+| Public app | Worshipper mobile app is core (Adhan/Iqamah reminders, finder, events, donations). App Store: 4.9/5 (56 ratings), free, latest v4.26.0 (Nov 2026) | Explicitly deferred (Phase 1 essential, Phase 2+ expanded) |
+| AI admin | MCP server (@cmzapp/cmz-mcp) | Not in v1 |
+| Business model | Freemium ($7.99–$29.99); Community package $29.99/mo | Free forever for core display |
 | Hardware | None required | None required |
 | Offline resilience | Standard | Primary design goal |
 | Scope discipline | Broad institutional OS | Deliberately narrow until reliability proven |
+| Languages (mobile) | English, Spanish, French, Indonesian, Italian, Arabic | Somali + English + Arabic (planned Phase 1) |
 
 ### Strategic Implications
 
-- **Differentiation:** CMZ wins on breadth (“update once, sync everywhere”). Masjid Pulse wins on extreme simplicity, offline resilience, and zero-risk setup.
-- **Pilot framing:** “CMZ is excellent if you need the full mosque OS. Masjid Pulse is for the committee that wants one reliable screen first, with offline certainty.”
+- **Differentiation:** CMZ wins on breadth (“update once, sync everywhere”) and a mature free tier that already includes a worshipper app and donations. Masjid Pulse wins on extreme simplicity, offline resilience, and zero-risk setup for the single screen.
+- **Pilot framing:** “CMZ is excellent if you need the full mosque OS today. Masjid Pulse is for the committee that wants one reliable screen first, with offline certainty, then a clean path to the same multi-surface model.”
 - **v1 discipline remains correct:** Expanding into donations, public apps, or events before proving offline reliability would force premature competition with CMZ’s mature stack.
+- **Stripe model match:** CMZ’s 0% platform fee is Stripe Connect (money never touches the platform). Masjid Pulse Full should adopt the identical model in Phase 2.
 
 ### Recommendation for Future Versions
 
-A future Masjid Pulse Full Mosque Application (mirroring CMZ’s architecture) is feasible once the Core Display System has proven reliability in real mosques. That expansion should be a separate certification, not an extension of this Core document.
+A future Masjid Pulse Full Mosque Application (mirroring CMZ’s architecture) is fully specified in MP-FULL-APP-SPEC-2026-11-29. The worshipper mobile app is now a first-class surface (Phase 1: snapshot + on-device salat alerts + Qibla; Phase 2+: donations and events). That expansion remains a separate certification, not an extension of this Core document.
 
 ---
 
