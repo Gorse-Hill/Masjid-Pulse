@@ -6,7 +6,7 @@ let scheduledTimers = [];
 
 async function enableSalatAlerts(mosqueSlug) {
   if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-    alert('Notifications are not supported on this device.');
+    showLimitationMessage();
     return;
   }
 
@@ -29,6 +29,22 @@ async function enableSalatAlerts(mosqueSlug) {
   localStorage.setItem('alertsEnabled', 'true');
   localStorage.setItem('mosqueSlug', mosqueSlug);
   alert('Salat alerts enabled. You will be notified for Adhan and Iqamah.');
+}
+
+function showLimitationMessage() {
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;bottom:20px;left:20px;right:20px;background:#1e293b;color:#fff;padding:20px;border-radius:12px;font-size:15px;z-index:9999;';
+  msg.innerHTML = `
+    <strong>iOS Limitation</strong><br><br>
+    Notifications are not available in regular Safari over HTTP.<br><br>
+    <strong>To receive alerts on iPhone:</strong><br>
+    1. Tap the Share button (square with arrow) at the bottom of Safari.<br>
+    2. Tap <em>Add to Home Screen</em>.<br>
+    3. Open the app from your Home Screen.<br>
+    4. For full reliability, the page must also be served over HTTPS.<br><br>
+    <button onclick="this.parentElement.remove()" style="background:#22c55e;color:#000;border:none;padding:10px 16px;border-radius:8px;margin-top:8px;">Close</button>
+  `;
+  document.body.appendChild(msg);
 }
 
 function scheduleAlertsFromSnapshot(snapshot, registration) {
