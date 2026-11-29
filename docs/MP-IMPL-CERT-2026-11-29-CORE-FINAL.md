@@ -105,7 +105,7 @@ Masjid Pulse Core is positioned as the **reliability-first alternative** for com
 - **Differentiation:** CMZ wins on breadth (“update once, sync everywhere”) and a mature free tier that already includes a worshipper app and donations. Masjid Pulse wins on extreme simplicity, offline resilience, and zero-risk setup for the single screen.
 - **Pilot framing:** “CMZ is excellent if you need the full mosque OS today. Masjid Pulse is for the committee that wants one reliable screen first, with offline certainty, then a clean path to the same multi-surface model.”
 - **v1 discipline remains correct:** Expanding into donations, public apps, or events before proving offline reliability would force premature competition with CMZ’s mature stack.
-- **Stripe model match:** CMZ’s 0% platform fee is Stripe Connect (money never touches the platform). Masjid Pulse Full should adopt the identical model in Phase 2.
+- **Stripe model match:** CMZ uses Stripe Connect (0% platform fee). For Masjid Pulse Full, Stripe Connect is not available for Somaliland mosques. Phase 2 donations will use a local mobile-money gateway (Zaad / EVC Plus / Sahal) with 0% platform fee. Stripe remains optional only for diaspora donors.
 
 ### Recommendation for Future Versions
 
