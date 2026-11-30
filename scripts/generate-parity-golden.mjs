@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Generates a full-year golden file for the adhan parity test.
- * Run: node scripts/generate-parity-golden.mjs
- * Output: tests/fixtures/parity-golden.json
+ * Run: npx tsx scripts/generate-parity-golden.mjs
+ * Output: tests/fixtures/parity-golden.json (2026 + 2027)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -36,32 +36,35 @@ function allDates(year) {
   return out;
 }
 
-const year = 2026;
-const dates = allDates(year);
+const years = [2026, 2027];
 const golden = {};
 
-for (const loc of locations) {
-  const settings = {
-    latitude: loc.lat,
-    longitude: loc.lng,
-    timezone: loc.tz,
-    method: loc.method,
-    madhab: 'shafi',
-    highLatitudeRule: 'auto',
-  };
-  golden[loc.id] = {};
-  for (const date of dates) {
-    try {
-      const times = computeAdhan(settings, date);
-      golden[loc.id][date] = times
-        .filter((t) => t.key !== 'sunrise')
-        .map((t) => formatMinutes(t.minutes));
-    } catch {
-      golden[loc.id][date] = null;
+for (const year of years) {
+  const dates = allDates(year);
+  for (const loc of locations) {
+    if (!golden[loc.id]) golden[loc.id] = {};
+    const settings = {
+      latitude: loc.lat,
+      longitude: loc.lng,
+      timezone: loc.tz,
+      method: loc.method,
+      madhab: 'shafi',
+      highLatitudeRule: 'auto',
+    };
+    for (const date of dates) {
+      try {
+        const times = computeAdhan(settings, date);
+        golden[loc.id][date] = times
+          .filter((t) => t.key !== 'sunrise')
+          .map((t) => formatMinutes(t.minutes));
+      } catch {
+        golden[loc.id][date] = null;
+      }
     }
   }
 }
 
 const outPath = path.join(here, '../tests/fixtures/parity-golden.json');
 writeFileSync(outPath, JSON.stringify(golden));
-console.log(`Wrote ${outPath} (${dates.length} days × ${locations.length} locations)`);
+const totalDays = years.reduce((n, y) => n + allDates(y).length, 0);
+console.log(`Wrote ${outPath} (${totalDays} days × ${locations.length} locations, years ${years.join(', ')})`);
