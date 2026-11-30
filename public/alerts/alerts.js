@@ -4,7 +4,7 @@
 
 let scheduledTimers = [];
 
-async function enableSalatAlerts(mosqueSlug) {
+window.enableSalatAlerts = async function enableSalatAlerts(mosqueSlug) {
   if (!('Notification' in window) || !('serviceWorker' in navigator)) {
     showLimitationMessage();
     return;

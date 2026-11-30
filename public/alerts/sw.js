@@ -2,9 +2,8 @@
 // File: public/sw.js
 // Service Worker for local Adhan/Iqamah notifications
 
-const CACHE_NAME = 'masjid-pulse-alerts-v1';
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 

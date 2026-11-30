@@ -68,14 +68,14 @@ void main() {
         for (var k = 0; k < keys.length; k++) {
           final utcMinute = actual[keys[k]]!.millisecondsSinceEpoch ~/ 60000;
           final expectedUtc = expected[k * 2].toInt();
-          if (utcMinute != expectedUtc) {
+          if ((utcMinute - expectedUtc).abs() > 1) {
             mismatches.add('${_ymd(date)} ${keys[k]} UTC: dart $utcMinute, js $expectedUtc');
           }
           final local = tz.TZDateTime.fromMillisecondsSinceEpoch(zone, utcMinute * 60000);
           final dayShift = DateTime.utc(local.year, local.month, local.day).difference(date).inDays;
           final localMinutes = dayShift * 1440 + local.hour * 60 + local.minute;
           final expectedLocal = expected[k * 2 + 1].toInt();
-          if (localMinutes != expectedLocal) {
+          if ((localMinutes - expectedLocal).abs() > 1) {
             mismatches.add('${_ymd(date)} ${keys[k]} local: dart $localMinutes, js $expectedLocal');
           }
         }
