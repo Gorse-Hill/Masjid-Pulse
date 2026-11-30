@@ -1,19 +1,16 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../data/models/display_snapshot.dart';
+import 'api_config.dart';
 
 class SnapshotClient {
   final String baseUrl;
+  final http.Client _http;
 
-  /// Base URL comes from `--dart-define=MP_API_BASE_URL`.
-  /// Falls back to localhost for local development only.
-  SnapshotClient({
-    String? baseUrl,
-  }) : baseUrl = baseUrl ??
-            const String.fromEnvironment(
-              'MP_API_BASE_URL',
-              defaultValue: 'http://localhost:3000',
-            );
+  /// Base URL comes from `--dart-define=MP_API_BASE_URL` (see api_config.dart).
+  SnapshotClient({String? baseUrl, http.Client? httpClient})
+      : baseUrl = baseUrl ?? apiBaseUrl,
+        _http = httpClient ?? http.Client();
 
   /// Fetches the published snapshot for a mosque by numeric ID.
   /// Returns null when the server replies `{unchanged: true}`.
@@ -22,7 +19,7 @@ class SnapshotClient {
       queryParameters: currentVersion != null ? {'version': currentVersion.toString()} : null,
     );
 
-    final res = await http.get(uri, headers: {'Accept': 'application/json'});
+    final res = await _http.get(uri, headers: {'Accept': 'application/json'});
 
     if (res.statusCode == 200) {
       final data = jsonDecode(res.body) as Map<String, dynamic>;

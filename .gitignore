@@ -7,3 +7,4 @@ data/
 public/tv/app.js
 .env.*
 !.env.example
+mobile/test/fixtures/parity.json
