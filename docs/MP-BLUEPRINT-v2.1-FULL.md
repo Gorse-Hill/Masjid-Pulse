@@ -10,7 +10,7 @@
 
 ## Change Log (this revision)
 
-- **Payments:** Stripe Connect adapter removed. Single mobile-money path for Somaliland (preferred gateway: Sifalo Pay). Wallets: ZAAD (Somaliland), e-Dahab (Somtel, all regions), EVC Plus, Sahal. Refund coverage to be verified per wallet before Phase 3.
+- **Payments:** Stripe Connect adapter removed. Single mobile-money path for Somaliland (preferred gateway: Sifalo Pay). Wallets: ZAAD, e-Dahab, EVC Plus, Sahal (plus Premier Wallet and cards per Sifalo listing). Refund coverage verified per wallet before Phase 3.
 - **Optional diaspora path:** A separate, manually settled Stripe Checkout link may be offered for non-Somaliland donors only. Not the default.
 - **PWA:** Worshipper alerts PWA is an interim test surface only (outside formal Phase 1). Formal worshipper surface is Flutter.
 - **Phase 1 Athan gate:** Airplane-mode test uses the Flutter on-device scheduler only. PWA / web-push does not count.
@@ -161,14 +161,14 @@ Prayer alerts are scheduled on the phone from locally stored times (no internet 
 Money moves straight from the donor to the mosque’s own payment account. Masjid Pulse never holds funds.
 
 **Payment provider interface**
-- **Somaliland path (default):** Single mobile-money adapter.  
-  Preferred gateway: **Sifalo Pay** (covers ZAAD, e-Dahab, EVC Plus, Sahal, and cards).  
-  Alternative: WaafiPay (ZAAD, EVC Plus, Sahal).  
-  Wallets: ZAAD (Somaliland), e-Dahab (Somtel, all regions), EVC Plus, Sahal.
+
+Phase 3 ships one adapter. The adapter is built against Sifalo Pay. Its own plugin listing names ZAAD, e-Dahab, EVC Plus, Sahal and Premier Wallet, plus Mastercard and Visa. Pending wallet approvals stay pending instead of failing, so the donation record carries a pending state. WaafiPay stays as a second candidate. The listing found for it does not name e-Dahab.
+
+**Refund coverage.** Sifalo’s documentation shows full refunds for ZAAD only. It names no refund route for e-Dahab, EVC Plus, Sahal or cards. The Phase 3 gateway test measures a refund on each of the four wallets and on a card. Until that run is done, the ticketing refund rules use the ZAAD full-refund path and treat the other wallets as manual refunds through the mosque’s own account.
+
 - **Optional diaspora path:** Separate Stripe Checkout (or merchant-of-record) link for donors outside Somaliland, with manual settlement. Not the default for Somaliland mosques.
 - Platform fee on Core tier: owner decision (blueprint does not set 0 %).
 - Donor data: gateway transaction ID + phone/email; full donor name optional and supports anonymous.
-- Refunds: verify per-wallet coverage (Sifalo Pay WooCommerce plugin documents full refunds for ZAAD) before Phase 3 and write into ticketing rules.
 
 ---
 
