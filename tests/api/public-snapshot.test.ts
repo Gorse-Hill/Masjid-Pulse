@@ -1,71 +1,72 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../../src/app.js';
-import { openDb, migrate } from '../../src/db/db.js';
-import { publishSnapshot } from '../../src/services/snapshot.js';
-import type { DB } from '../../src/db/db.js';
-import type { Express } from 'express';
+import { DAY, RELAXED_LIMITS, type TestEnv, auth, makeEnv, registerMosque } from '../helpers.js';
+
+let env: TestEnv;
+beforeEach(() => {
+  env = makeEnv();
+});
+
+async function publishedMosque() {
+  const { token, mosqueId } = await registerMosque(env);
+  const m = `/api/mosques/${mosqueId}`;
+  await request(env.app).put(`${m}/prayers/2026-10-11`).set(auth(token)).send(DAY).expect(200);
+  await request(env.app).post(`${m}/publish`).set(auth(token)).expect(201);
+  return { token, mosqueId };
+}
 
 describe('GET /api/public/mosques/:id/snapshot', () => {
-  let db: DB;
-  let app: Express;
-  let mosqueId: number;
-
-  beforeAll(() => {
-    db = openDb(':memory:');
-    migrate(db);
-    app = createApp(db);
-
-    // Create a mosque and publish a snapshot
-    const info = db
-      .prepare(
-        `INSERT INTO mosques (name, timezone) VALUES (?, ?)`,
-      )
-      .run('Test Mosque', 'Africa/Mogadishu');
-    mosqueId = Number(info.lastInsertRowid);
-
-    // Minimal prayer schedule so publish succeeds
-    db.prepare(
-      `INSERT INTO prayer_schedules (mosque_id, date, fajr_adhan, dhuhr_adhan, asr_adhan, maghrib_adhan, isha_adhan)
-       VALUES (?, date('now'), '05:00', '12:00', '15:30', '18:00', '19:30')`,
-    ).run(mosqueId);
-
-    publishSnapshot(db, mosqueId, null, new Date());
+  it('returns the latest published times with no login', async () => {
+    const { mosqueId } = await publishedMosque();
+    const res = await request(env.app).get(`/api/public/mosques/${mosqueId}/snapshot`).expect(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=60');
+    expect(res.headers['access-control-allow-origin']).toBe('*');
+    expect(res.body.version).toBe(1);
+    expect(res.body.paused).toBe(false);
+    expect(res.body.mosque).toMatchObject({ id: mosqueId, timezone: 'UTC' });
+    expect(res.body.days[0]).toMatchObject({ date: '2026-10-11' });
+    expect(res.body.days[0].prayers[1]).toMatchObject({ key: 'dhuhr', adhan: '12:30', iqamah: '13:00' });
   });
 
-  afterAll(() => {
-    db.close();
+  it('keeps slides, donations and the calculation source out of the payload', async () => {
+    const { mosqueId } = await publishedMosque();
+    const res = await request(env.app).get(`/api/public/mosques/${mosqueId}/snapshot`).expect(200);
+    expect(Object.keys(res.body).sort()).toEqual([
+      'announcements',
+      'days',
+      'jummah',
+      'mosque',
+      'paused',
+      'publishedAt',
+      'version',
+    ]);
   });
 
-  it('returns the published snapshot for a valid mosque', async () => {
-    const res = await request(app).get(`/api/public/mosques/${mosqueId}/snapshot`);
-    expect(res.status).toBe(200);
-    expect(res.headers['cache-control']).toContain('max-age=60');
-    expect(res.body.version).toBeGreaterThan(0);
-    expect(res.body.mosque.name).toBe('Test Mosque');
-    expect(res.body.days).toBeDefined();
-    expect(res.body.slides).toBeUndefined();
-    expect(res.body.donations).toBeUndefined();
-    expect(res.body.source).toBeUndefined();
+  it('answers unchanged, with the pause state, when the app holds the current version', async () => {
+    const { mosqueId } = await publishedMosque();
+    const res = await request(env.app).get(`/api/public/mosques/${mosqueId}/snapshot?version=1`).expect(200);
+    expect(res.body).toEqual({ unchanged: true, version: 1, paused: false });
   });
 
-  it('returns unchanged when version matches', async () => {
-    const first = await request(app).get(`/api/public/mosques/${mosqueId}/snapshot`);
-    const version = first.body.version;
-
-    const res = await request(app).get(`/api/public/mosques/${mosqueId}/snapshot?version=${version}`);
-    expect(res.status).toBe(200);
-    expect(res.body.unchanged).toBe(true);
-    expect(res.body.version).toBe(version);
+  it('returns 404 before the first publish and for an unknown mosque, 400 for a bad id', async () => {
+    const { mosqueId } = await registerMosque(env);
+    await request(env.app).get(`/api/public/mosques/${mosqueId}/snapshot`).expect(404);
+    await request(env.app).get('/api/public/mosques/99999/snapshot').expect(404);
+    await request(env.app).get('/api/public/mosques/abc/snapshot').expect(400);
+    await request(env.app).get('/api/public/mosques/0/snapshot').expect(400);
   });
 
-  it('returns 404 for an unknown mosque', async () => {
-    const res = await request(app).get('/api/public/mosques/99999/snapshot');
-    expect(res.status).toBe(404);
+  it('sends the CORS header on errors and answers preflight', async () => {
+    const res = await request(env.app).get('/api/public/mosques/99999/snapshot').expect(404);
+    expect(res.headers['access-control-allow-origin']).toBe('*');
+    await request(env.app).options('/api/public/mosques/1/snapshot').expect(204);
   });
 
-  it('returns 400 for a non-numeric id', async () => {
-    const res = await request(app).get('/api/public/mosques/abc/snapshot');
-    expect(res.status).toBe(400);
+  it('limits requests per client', async () => {
+    const tight = makeEnv(undefined, undefined, {
+      rateLimits: { ...RELAXED_LIMITS, publicSnapshot: { windowMs: 60_000, max: 1 } },
+    });
+    await request(tight.app).get('/api/public/mosques/99999/snapshot').expect(404);
+    await request(tight.app).get('/api/public/mosques/99999/snapshot').expect(429);
   });
 });
