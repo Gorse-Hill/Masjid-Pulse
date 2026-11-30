@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import '../../services/snapshot_client.dart';
+
 import '../../data/models/display_snapshot.dart';
+import '../../data/models/mosque_summary.dart';
+import '../../services/mosque_directory_client.dart';
+import '../../services/snapshot_client.dart';
+import '../finder/finder_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,31 +19,14 @@ class _HomeScreenState extends State<HomeScreen> {
   DisplaySnapshot? _snapshot;
   bool _loading = false;
   String? _error;
-  Position? _position;
 
-  Future<void> _detectLocation() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        await Geolocator.requestPermission();
-      }
-      final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-      );
-      setState(() {
-        _position = pos;
-        _loading = false;
-      });
-    } catch (e) {
-      setState(() {
-        _error = 'Location unavailable: $e';
-        _loading = false;
-      });
-    }
+  Future<void> _find() async {
+    final picked = await Navigator.of(context).push<MosqueSummary>(
+      MaterialPageRoute(builder: (_) => FinderScreen(client: MosqueDirectoryClient())),
+    );
+    if (picked == null) return;
+    _idController.text = '${picked.id}';
+    await _load();
   }
 
   Future<void> _load() async {
@@ -54,11 +40,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       final snap = await _client.fetchSnapshot(id);
+      if (!mounted) return;
       setState(() {
-        _snapshot = snap;
+        _snapshot = snap ?? _snapshot;
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -68,72 +56,55 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final snapshot = _snapshot;
     return Scaffold(
       appBar: AppBar(title: const Text('Masjid Pulse')),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Select Mosque', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _idController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Mosque ID',
-                      hintText: 'e.g. 1',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                IconButton.filled(
-                  onPressed: _loading ? null : _detectLocation,
-                  icon: const Icon(Icons.my_location),
-                  tooltip: 'Use my location',
-                ),
-              ],
+            OutlinedButton.icon(
+              onPressed: _loading ? null : _find,
+              icon: const Icon(Icons.search),
+              label: const Text('Find a mosque'),
             ),
-            if (_position != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  'Location: ${_position!.latitude.toStringAsFixed(4)}, ${_position!.longitude.toStringAsFixed(4)}',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
-                ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _idController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Mosque ID',
+                hintText: 'e.g. 1',
+                border: OutlineInputBorder(),
               ),
+            ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _loading ? null : _load,
               child: Text(_loading ? 'Loading…' : 'Load Times'),
             ),
             const SizedBox(height: 24),
-            if (_error != null)
-              Text(_error!, style: const TextStyle(color: Colors.red)),
-            if (_snapshot != null) ...[
+            if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
+            if (snapshot != null) ...[
               Text(
-                _snapshot!.mosque.name,
+                snapshot.mosque.name,
                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              Text('Version ${_snapshot!.version} · ${_snapshot!.paused ? 'Paused' : 'Live'}'),
+              Text('Version ${snapshot.version} · ${snapshot.paused ? 'Paused' : 'Live'}'),
               const SizedBox(height: 16),
-              if (_snapshot!.days.isNotEmpty) ...[
+              if (snapshot.days.isNotEmpty) ...[
                 const Text('Today', style: TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
-                ..._snapshot!.days.first.prayers.map(
+                ...snapshot.days.first.prayers.map(
                   (p) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(p.name),
-                        Text(p.adhan),
-                      ],
+                      children: [Text(p.name), Text(p.adhan)],
                     ),
                   ),
                 ),
