@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../services/snapshot_client.dart';
+import '../../data/models/display_snapshot.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -8,8 +10,34 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _slugController = TextEditingController();
-  bool _alertsEnabled = false;
+  final _idController = TextEditingController();
+  final _client = SnapshotClient();
+  DisplaySnapshot? _snapshot;
+  bool _loading = false;
+  String? _error;
+
+  Future<void> _load() async {
+    final id = _idController.text.trim();
+    if (id.isEmpty) return;
+
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final snap = await _client.fetchSnapshot(id);
+      setState(() {
+        _snapshot = snap;
+        _loading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,29 +51,56 @@ class _HomeScreenState extends State<HomeScreen> {
             const Text('Select Mosque', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextField(
-              controller: _slugController,
+              controller: _idController,
+              keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'Mosque slug',
-                hintText: 'e.g. al-iimaan',
+                labelText: 'Mosque ID',
+                hintText: 'e.g. 1',
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             FilledButton(
-              onPressed: () {
-                setState(() => _alertsEnabled = true);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Salat alerts enabled (Phase 1 stub)')),
-                );
-              },
-              child: const Text('Enable Salat Alerts'),
+              onPressed: _loading ? null : _load,
+              child: Text(_loading ? 'Loading…' : 'Load Times'),
             ),
             const SizedBox(height: 24),
-            if (_alertsEnabled)
-              const Text('Alerts will be scheduled from the latest snapshot.'),
+            if (_error != null)
+              Text(_error!, style: const TextStyle(color: Colors.red)),
+            if (_snapshot != null) ...[
+              Text(
+                _snapshot!.mosque.name,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text('Version ${_snapshot!.version} · ${_snapshot!.paused ? 'Paused' : 'Live'}'),
+              const SizedBox(height: 16),
+              if (_snapshot!.days.isNotEmpty) ...[
+                const Text('Today', style: TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 8),
+                ..._snapshot!.days.first.prayers.map(
+                  (p) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(p.name),
+                        Text(p.adhan),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ],
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _idController.dispose();
+    super.dispose();
   }
 }
