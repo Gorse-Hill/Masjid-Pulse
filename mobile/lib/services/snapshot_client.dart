@@ -5,13 +5,33 @@ import '../data/models/display_snapshot.dart';
 class SnapshotClient {
   final String baseUrl;
 
-  SnapshotClient({this.baseUrl = 'http://192.168.8.4:3000'});
+  /// Base URL comes from `--dart-define=MP_API_BASE_URL`.
+  /// Falls back to localhost for local development only.
+  SnapshotClient({
+    String? baseUrl,
+  }) : baseUrl = baseUrl ??
+            const String.fromEnvironment(
+              'MP_API_BASE_URL',
+              defaultValue: 'http://localhost:3000',
+            );
 
-  Future<DisplaySnapshot> fetchSnapshot(String slug) async {
-    final res = await http.get(Uri.parse('$baseUrl/api/snapshot/$slug'));
-    if (res.statusCode != 200) {
-      throw Exception('Failed to load snapshot');
+  /// Fetches the published snapshot for a mosque by numeric ID.
+  /// Returns null when the server replies `{unchanged: true}`.
+  Future<DisplaySnapshot?> fetchSnapshot(String mosqueId, {int? currentVersion}) async {
+    final uri = Uri.parse('$baseUrl/api/public/mosques/$mosqueId/snapshot').replace(
+      queryParameters: currentVersion != null ? {'version': currentVersion.toString()} : null,
+    );
+
+    final res = await http.get(uri, headers: {'Accept': 'application/json'});
+
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (data['unchanged'] == true) return null;
+      return DisplaySnapshot.fromJson(data);
     }
-    return DisplaySnapshot.fromJson(jsonDecode(res.body));
+    if (res.statusCode == 404) {
+      throw Exception('Mosque or snapshot not found');
+    }
+    throw Exception('Failed to load snapshot (${res.statusCode})');
   }
 }
