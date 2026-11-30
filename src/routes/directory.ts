@@ -16,7 +16,7 @@ export function directoryRouter({ db }: Ctx): Router {
     (req, res) => {
       const lat = Number(req.query.lat);
       const lng = Number(req.query.lng);
-      const radiusKm = Number(req.query.radius_km ?? 10);
+      const radiusKm = Math.min(Number(req.query.radius_km ?? 10), 50);
       const q = String(req.query.q ?? '').trim();
 
       if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
@@ -26,8 +26,12 @@ export function directoryRouter({ db }: Ctx): Router {
         throw new HttpError(400, 'lng is required and must be between -180 and 180');
       }
 
-      // Simple bounding-box + haversine filter. Good enough until PostGIS.
-      const delta = radiusKm / 111; // rough degrees
+      // Tighter bounding box using cosine of latitude for longitude delta.
+      const latRad = toRad(lat);
+      const cosLat = Math.cos(latRad);
+      const latDelta = radiusKm / 111.0;
+      const lngDelta = radiusKm / (111.0 * Math.max(cosLat, 0.01));
+
       const rows = db
         .prepare(
           `SELECT id, name, city, timezone, latitude, longitude
@@ -36,13 +40,13 @@ export function directoryRouter({ db }: Ctx): Router {
              AND latitude BETWEEN ? AND ?
              AND longitude BETWEEN ? AND ?
              AND (? = '' OR name LIKE ? OR city LIKE ?)
-           LIMIT 50`,
+           LIMIT 100`,
         )
         .all(
-          lat - delta,
-          lat + delta,
-          lng - delta,
-          lng + delta,
+          lat - latDelta,
+          lat + latDelta,
+          lng - lngDelta,
+          lng + lngDelta,
           q,
           `%${q}%`,
           `%${q}%`,
@@ -55,13 +59,15 @@ export function directoryRouter({ db }: Ctx): Router {
         longitude: number;
       }[];
 
+      // Precompute query-point values for the haversine loop.
       const results = rows
         .map((m) => {
-          const d = haversine(lat, lng, m.latitude, m.longitude);
+          const d = haversineFast(latRad, cosLat, lng, m.latitude, m.longitude);
           return { ...m, distanceKm: Math.round(d * 10) / 10 };
         })
         .filter((m) => m.distanceKm <= radiusKm)
-        .sort((a, b) => a.distanceKm - b.distanceKm);
+        .sort((a, b) => a.distanceKm - b.distanceKm)
+        .slice(0, 50);
 
       res.setHeader('Cache-Control', 'public, max-age=30');
       res.json({ results });
@@ -71,13 +77,21 @@ export function directoryRouter({ db }: Ctx): Router {
   return r;
 }
 
-function haversine(lat1: number, lon1: number, lat2: number, lon2: number): number {
+/** Haversine with precomputed query latitude (radians + cosine). */
+function haversineFast(
+  lat1Rad: number,
+  cosLat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+): number {
   const R = 6371;
-  const dLat = toRad(lat2 - lat1);
+  const lat2Rad = toRad(lat2);
+  const dLat = lat2Rad - lat1Rad;
   const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const sinDLat = Math.sin(dLat / 2);
+  const sinDLon = Math.sin(dLon / 2);
+  const a = sinDLat * sinDLat + cosLat1 * Math.cos(lat2Rad) * sinDLon * sinDLon;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
