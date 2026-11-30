@@ -11,10 +11,18 @@ import { limiter } from '../middleware/rateLimit.js';
 export function publicRouter({ db, config }: Ctx): Router {
   const r = Router();
 
+  const setCors = (res: import('express').Response) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  };
+
   r.get(
     '/mosques/:id/snapshot',
     limiter('public-snapshot', { windowMs: 60_000, max: 60 }),
     (req, res) => {
+      setCors(res);
+
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id <= 0) {
         throw new HttpError(400, 'Invalid mosque id');
@@ -31,7 +39,7 @@ export function publicRouter({ db, config }: Ctx): Router {
       const known = Number(req.query.version);
       if (Number.isInteger(known) && known === result.snapshot.version) {
         res.setHeader('Cache-Control', 'public, max-age=60');
-        res.json({ unchanged: true, version: known });
+        res.json({ unchanged: true, version: known, paused: result.paused });
         return;
       }
 
@@ -48,16 +56,13 @@ export function publicRouter({ db, config }: Ctx): Router {
       };
 
       res.setHeader('Cache-Control', 'public, max-age=60');
-      res.setHeader('Access-Control-Allow-Origin', '*');
       res.json(publicSnapshot);
     },
   );
 
   // CORS preflight
   r.options('/mosques/:id/snapshot', (_req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    setCors(res);
     res.sendStatus(204);
   });
 
