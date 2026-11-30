@@ -12,6 +12,8 @@ export interface RateLimits {
   pairingCreate: RateLimit;
   pairingPoll: RateLimit;
   pairingClaim: RateLimit;
+  publicSnapshot: RateLimit;
+  publicDirectory: RateLimit;
 }
 
 /** Per client IP. TVs poll pairing status every 3 s, hence the higher poll limit. */
@@ -22,6 +24,8 @@ export const DEFAULT_RATE_LIMITS: RateLimits = {
   pairingCreate: { windowMs: 15 * 60_000, max: 30 },
   pairingPoll: { windowMs: 15 * 60_000, max: 600 },
   pairingClaim: { windowMs: 15 * 60_000, max: 10 },
+  publicSnapshot: { windowMs: 60_000, max: 60 },
+  publicDirectory: { windowMs: 60_000, max: 30 },
 };
 
 export interface AppConfig {
