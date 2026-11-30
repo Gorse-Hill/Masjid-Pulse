@@ -37,7 +37,8 @@ const POST: AdhkarSet = {
       note: '3 jeer · 3 times',
     },
     {
-      arabic: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+      arabic:
+        'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
       somali:
         'Allahayow adiga ayaa ah Nabad, nabaduna adiga ayay kaa timaaddaa; waad barako badantahay Allow leh weynida iyo sharafta.',
     },
@@ -76,7 +77,8 @@ const POST: AdhkarSet = {
       note: 'Ayat al-Kursi · 1 jeer · once',
     },
     {
-      arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+      arabic:
+        'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
       somali: 'Akhri Suuradda Al-Ikhlaas.',
       note: 'Al-Ikhlas · 1 jeer, 3 jeer Fajr iyo Maghrib kadib',
     },
