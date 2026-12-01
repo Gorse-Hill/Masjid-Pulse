@@ -68,23 +68,30 @@ void main() {
         for (var k = 0; k < keys.length; k++) {
           final utcMinute = actual[keys[k]]!.millisecondsSinceEpoch ~/ 60000;
           final expectedUtc = expected[k * 2].toInt();
-          if ((utcMinute - expectedUtc).abs() > 1) {
+          if (utcMinute != expectedUtc) {
             mismatches.add('${_ymd(date)} ${keys[k]} UTC: dart $utcMinute, js $expectedUtc');
           }
           final local = tz.TZDateTime.fromMillisecondsSinceEpoch(zone, utcMinute * 60000);
           final dayShift = DateTime.utc(local.year, local.month, local.day).difference(date).inDays;
           final localMinutes = dayShift * 1440 + local.hour * 60 + local.minute;
           final expectedLocal = expected[k * 2 + 1].toInt();
-          if ((localMinutes - expectedLocal).abs() > 1) {
+          if (localMinutes != expectedLocal) {
             mismatches.add('${_ymd(date)} ${keys[k]} local: dart $localMinutes, js $expectedLocal');
           }
         }
       }
 
+      if (mismatches.isNotEmpty) {
+        // Print every mismatch so CI logs show the exact prayer/day/delta.
+        print('=== ${mismatches.length} mismatches for ${loc['name']} ===');
+        for (final m in mismatches) {
+          print(m);
+        }
+      }
       expect(
         mismatches,
         isEmpty,
-        reason: '${mismatches.length} mismatches for ${loc['name']}. First: ${mismatches.take(8).join(' | ')}',
+        reason: '${mismatches.length} mismatches for ${loc['name']}. See printed list above.',
       );
     });
   }
