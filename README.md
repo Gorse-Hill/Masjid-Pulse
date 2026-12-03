@@ -15,7 +15,7 @@ Server surfaces (all served by one Node.js process), plus native Android apps:
 | Web Admin + Mobile Admin (PWA) | `/admin/`  | Responsive SPA, installable (manifest + service worker)                                     |
 | TV Display                     | `/tv/`     | Full-screen display for the prayer hall; also packaged as an Android TV app (`android-tv/`) |
 | API                            | `/api/...` | REST/JSON, health at `/api/health`                                                          |
-| Native phone app               | —          | Private, on-device Salat alerts for Android 8+ (`android-tv/mobile/`); see `android-tv/README.md` |
+| Native phone app               | —          | On-device Salat alerts for Android 8+ (`android-tv/mobile/`); see `android-tv/README.md`    |
 
 ## Quick start
 

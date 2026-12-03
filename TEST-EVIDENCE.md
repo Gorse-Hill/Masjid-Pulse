@@ -54,7 +54,7 @@ this environment has no Android SDK.
 - **Environment:** JDK 17.0.20, Gradle 8.7 (manually downloaded after the wrapper's distribution request
   timed out), Android SDK platform/build-tools 34, Linux x64
 - **Command:** `gradle --no-daemon :mobile:clean :mobile:testDebugUnitTest :mobile:lintDebug
-  :mobile:assembleDebug` from `android-tv/`
+:mobile:assembleDebug` from `android-tv/`
 - **Observed result:** exit 0; 7 JVM tests passed with 0 failures/errors/skips; Android lint reported
   0 issues; `mobile/build/outputs/apk/debug/mobile-debug.apk` was generated.
 - **Observed debug APK SHA-256:**
