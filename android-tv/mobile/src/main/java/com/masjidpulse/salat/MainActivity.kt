@@ -296,7 +296,9 @@ class MainActivity : Activity() {
         val geocoder = Geocoder(this, Locale.getDefault())
         toast("Searching for $query…")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            geocoder.getFromLocationName(query, 1) { addresses -> applyCity(addresses.firstOrNull()) }
+            geocoder.getFromLocationName(query, 1) { addresses ->
+                runOnUiThread { applyCity(addresses.firstOrNull()) }
+            }
         } else {
             Thread {
                 val address = runCatching {
