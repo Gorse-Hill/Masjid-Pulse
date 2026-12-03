@@ -85,7 +85,7 @@ jobs:
         working-directory: mobile
         env:
           TZ: ${{ matrix.tz }}
-        run: flutter test test/parity_test.dart
+        run: bash ../scripts/parity-readout.sh 
 
   android:
     runs-on: ubuntu-latest
