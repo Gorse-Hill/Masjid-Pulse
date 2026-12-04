@@ -80,23 +80,75 @@ class PrayerCalculator {
     return params;
   }
 
-  /// Adhan instants (UTC) for a local calendar date at the mosque, keyed by [prayerKeys]. The library
-  /// rounds each time to the minute with the method's own rounding, the way adhan-js does.
-  Map<String, DateTime> adhanUtc(int year, int month, int day) {
+  /// Night portion used by the middle-of-the-night and seventh-of-the-night rules, as in adhan-js.
+  double? _nightPortion(CalculationParameters params) {
+    if (settings.method == 'MoonsightingCommittee') return null;
+    final rule = params.highLatitudeRule;
+    if (rule == HighLatitudeRule.seventhOfTheNight) return 1 / 7;
+    if (rule == HighLatitudeRule.middleOfTheNight) return 0.5;
+    return null;
+  }
+
+  /// Adhan instants (UTC) at whole-second precision for a local calendar date at the mosque, keyed by
+  /// [prayerKeys]. adhan-dart rounds the night fraction to the nearest second; adhan-js drops the
+  /// fraction below the second (Fajr: seconds up, Isha: seconds down). Where the high-latitude night
+  /// fraction decides Fajr or Isha, the value is set to the adhan-js second.
+  Map<String, DateTime> adhanExactUtc(int year, int month, int day) {
     final coordinates = Coordinates(settings.latitude, settings.longitude);
-    final times = PrayerTimes(
+    final params = _parameters(coordinates);
+    final today = PrayerTimes(
       coordinates: coordinates,
       // Only the calendar date is read; UTC keeps the phone's own time zone out of it.
       date: DateTime.utc(year, month, day),
-      calculationParameters: _parameters(coordinates),
+      calculationParameters: params,
+      precision: true,
     );
+    var fajr = today.fajr;
+    var isha = today.isha;
+    final portion = _nightPortion(params);
+    if (portion != null) {
+      final tomorrow = PrayerTimes(
+        coordinates: coordinates,
+        date: DateTime.utc(year, month, day + 1),
+        calculationParameters: params,
+        precision: true,
+      );
+      final night = tomorrow.sunrise.difference(today.sunset).inSeconds;
+      final fraction = portion * night;
+      final dartFajr = today.sunrise.subtract(Duration(seconds: fraction.round()));
+      if (fajr.isAtSameMomentAs(dartFajr)) {
+        fajr = today.sunrise.subtract(Duration(seconds: fraction.ceil()));
+      }
+      final dartIsha = today.sunset.add(Duration(seconds: fraction.round()));
+      if (isha.isAtSameMomentAs(dartIsha)) {
+        isha = today.sunset.add(Duration(seconds: fraction.floor()));
+      }
+    }
     return {
-      'fajr': times.fajr,
-      'sunrise': times.sunrise,
-      'dhuhr': times.dhuhr,
-      'asr': times.asr,
-      'maghrib': times.maghrib,
-      'isha': times.isha,
+      'fajr': fajr,
+      'sunrise': today.sunrise,
+      'dhuhr': today.dhuhr,
+      'asr': today.asr,
+      'maghrib': today.maghrib,
+      'isha': isha,
     };
+  }
+
+  /// Rounds to the minute the way adhan-js does: whole seconds first, then Math.round (half up) or
+  /// Math.ceil for the methods that round up.
+  static DateTime _roundToMinute(DateTime time, Rounding? rounding) {
+    if (rounding == Rounding.none) return time;
+    final seconds = time.toUtc().millisecondsSinceEpoch ~/ 1000;
+    final minutes = rounding == Rounding.up ? seconds ~/ 60 + 1 : (seconds + 30) ~/ 60;
+    return DateTime.fromMillisecondsSinceEpoch(minutes * 60000, isUtc: true);
+  }
+
+  /// Adhan instants (UTC) for a local calendar date at the mosque, keyed by [prayerKeys], rounded to
+  /// the minute with the method's own rounding, the way adhan-js does.
+  Map<String, DateTime> adhanUtc(int year, int month, int day) {
+    final coordinates = Coordinates(settings.latitude, settings.longitude);
+    final rounding = _parameters(coordinates).rounding;
+    final exact = adhanExactUtc(year, month, day);
+    return {for (final entry in exact.entries) entry.key: _roundToMinute(entry.value, rounding)};
   }
 }

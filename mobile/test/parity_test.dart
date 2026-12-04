@@ -17,6 +17,12 @@ import 'package:timezone/timezone.dart' as tz;
 String _ymd(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+String _hms(DateTime d) {
+  final u = d.toUtc();
+  return '${u.hour.toString().padLeft(2, '0')}:${u.minute.toString().padLeft(2, '0')}:'
+      '${u.second.toString().padLeft(2, '0')}';
+}
+
 void main() {
   final file = File('test/fixtures/parity.json');
   if (!file.existsSync()) {
@@ -59,8 +65,10 @@ void main() {
           continue;
         }
         final Map<String, DateTime> actual;
+        final Map<String, DateTime> exact;
         try {
           actual = calculator.adhanUtc(date.year, date.month, date.day);
+          exact = calculator.adhanExactUtc(date.year, date.month, date.day);
         } catch (e) {
           mismatches.add('${_ymd(date)} adhan-dart could not compute this day ($e)');
           continue;
@@ -69,7 +77,9 @@ void main() {
           final utcMinute = actual[keys[k]]!.millisecondsSinceEpoch ~/ 60000;
           final expectedUtc = expected[k * 2].toInt();
           if (utcMinute != expectedUtc) {
-            mismatches.add('${_ymd(date)} ${keys[k]} UTC: dart $utcMinute, js $expectedUtc');
+            mismatches.add('${_ymd(date)} ${keys[k]} UTC: dart $utcMinute, js $expectedUtc, '
+                'dart exact ${_hms(exact[keys[k]]!)}');
+            continue;
           }
           final local = tz.TZDateTime.fromMillisecondsSinceEpoch(zone, utcMinute * 60000);
           final dayShift = DateTime.utc(local.year, local.month, local.day).difference(date).inDays;
