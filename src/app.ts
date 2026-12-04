@@ -11,6 +11,7 @@ import { manageRouter } from './routes/manage.js';
 import { tvRouter } from './routes/tv.js';
 import { prayerSettingsRouter } from './routes/prayerSettings.js';
 import { prayerTimesRouter } from './routes/prayerTimes.js';
+import { publicRouter } from './routes/public.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // Works from both src/ (tsx, tests) and dist/ (compiled).
@@ -63,6 +64,8 @@ export function createApp(db: DB, configOverrides: Partial<AppConfig> = {}) {
 
   app.use('/api', authRouter(ctx));
   app.use('/api', prayerTimesRouter());
+  // Public worshipper endpoints (no auth): snapshot + directory.
+  app.use('/api/public', publicRouter(ctx));
   // The Android TV app loads the TV page from its bundled assets (a different origin), so the
   // device API allows cross-origin calls. It uses header tokens only (no cookies).
   app.use('/api/tv', (req, res, next) => {

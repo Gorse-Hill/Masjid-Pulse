@@ -85,8 +85,14 @@ export interface ComputedAdhan {
   minutes: number;
 }
 
-/** Compute adhan times (+ sunrise) for a local date in the mosque's timezone. */
-export function computeAdhan(settings: CalcSettings, date: string): ComputedAdhan[] {
+export interface AdhanInstant {
+  key: PrayerKey | 'sunrise';
+  /** Absolute instant, already rounded to the minute by adhan-js. */
+  instant: Date;
+}
+
+/** Calculate the absolute adhan instants (+ sunrise) for a local calendar date at the mosque. */
+export function computeAdhanInstants(settings: CalcSettings, date: string): AdhanInstant[] {
   const coords = new Coordinates(settings.latitude, settings.longitude);
   const params = METHOD_FACTORIES[settings.method]();
   params.madhab = settings.madhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
@@ -103,6 +109,13 @@ export function computeAdhan(settings: CalcSettings, date: string): ComputedAdha
     if (!(instant instanceof Date) || Number.isNaN(instant.getTime())) {
       throw new Error(`Cannot compute ${key} for ${date} at this location`);
     }
+    return { key, instant };
+  });
+}
+
+/** Compute adhan times (+ sunrise) for a local date in the mosque's timezone. */
+export function computeAdhan(settings: CalcSettings, date: string): ComputedAdhan[] {
+  return computeAdhanInstants(settings, date).map(({ key, instant }) => {
     const local = localNow(settings.timezone, instant);
     const dayDiff = Math.round(
       (Date.parse(local.date + 'T00:00:00Z') - Date.parse(date + 'T00:00:00Z')) / 86400000,
