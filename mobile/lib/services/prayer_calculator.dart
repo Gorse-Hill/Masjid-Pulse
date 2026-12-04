@@ -139,7 +139,7 @@ class PrayerCalculator {
   static DateTime _roundToMinute(DateTime time, Rounding? rounding) {
     if (rounding == Rounding.none) return time;
     final seconds = time.toUtc().millisecondsSinceEpoch ~/ 1000;
-    final minutes = rounding == Rounding.up ? (seconds + 59) ~/ 60 : (seconds + 30) ~/ 60;
+    final minutes = rounding == Rounding.up ? seconds ~/ 60 + 1 : (seconds + 30) ~/ 60;
     return DateTime.fromMillisecondsSinceEpoch(minutes * 60000, isUtc: true);
   }
 
