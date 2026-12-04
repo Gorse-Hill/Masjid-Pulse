@@ -5,6 +5,7 @@ import type { DB } from './db/db.js';
 import { type AppConfig, loadConfig } from './config.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireUser } from './middleware/auth.js';
+import { securityHeaders } from './middleware/securityHeaders.js';
 import { authRouter } from './routes/auth.js';
 import { contentRouter } from './routes/content.js';
 import { manageRouter } from './routes/manage.js';
@@ -35,11 +36,7 @@ export function createApp(db: DB, configOverrides: Partial<AppConfig> = {}) {
     });
   }
   app.use(express.json({ limit: '200kb' }));
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'same-origin');
-    next();
-  });
+  app.use(securityHeaders());
 
   app.get('/api/health', (_req, res) => {
     let dbOk: boolean;
