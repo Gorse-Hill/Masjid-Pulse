@@ -54,6 +54,27 @@ jobs:
         working-directory: mobile
         run: flutter test $(ls test/*_test.dart | grep -v parity_test)
 
+  # iPhone build check: generates the iOS project and builds it unsigned, so a compile error shows up
+  # here. Signing and TestFlight come later and need the owner's Apple Developer account.
+  ios:
+    name: iPhone build (unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Prepare the iOS project
+        run: bash scripts/ios-prepare.sh
+      - name: Install dependencies
+        working-directory: mobile
+        run: flutter pub get
+      - name: Build
+        working-directory: mobile
+        run: flutter build ios --no-codesign --release
+
   # The Phase 1 Athan gate: adhan-dart against adhan-js for 12 locations in 8 time zones, every day
   # of 2026. It is its own job so its result reads as the gate, apart from the app's unit tests.
   athan-parity:

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'features/home/home_screen.dart';
+import 'features/salat/salat_screen.dart';
 
 class MasjidPulseApp extends StatelessWidget {
   const MasjidPulseApp({super.key});
@@ -12,7 +12,7 @@ class MasjidPulseApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF22C55E)),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: const SalatScreen(),
     );
   }
 }
