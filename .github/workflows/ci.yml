@@ -129,6 +129,7 @@ jobs:
           name: masjid-pulse-android-verification
           path: |
             android-tv/app/build/outputs/apk/debug/app-debug.apk
+            android-tv/mobile/build/outputs/apk/debug/*.apk
             android-tv/app/build/reports/tests/testDebugUnitTest/**
             android-tv/app/build/reports/lint-results-debug.html
             android-tv-runtime.log
