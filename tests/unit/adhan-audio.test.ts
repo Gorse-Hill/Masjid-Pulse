@@ -28,7 +28,8 @@ describe('adhan audio decisions', () => {
   });
   it('picks the Fajr recording for Fajr and the regular one otherwise', () => {
     expect(A.adhanSourceFor('fajr')).toBe('/tv/audio/adhan_fajr.mp3');
-    for (const k of ['dhuhr', 'asr', 'maghrib', 'isha']) expect(A.adhanSourceFor(k)).toBe('/tv/audio/adhan_regular.mp3');
+    for (const k of ['dhuhr', 'asr', 'maghrib', 'isha']) 
+      expect(A.adhanSourceFor(k)).toBe('/tv/audio/adhan_regular.mp3');
   });
 });
 
