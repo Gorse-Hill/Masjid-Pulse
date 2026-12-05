@@ -76,4 +76,4 @@ function check() {
   player.play(mediaUrl(adhanSourceFor(hit.key)), settings.volume);
 }
 
-setInterval(check, 1000);
+setInterval(check, 2000);
