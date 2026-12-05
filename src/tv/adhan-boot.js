@@ -17,14 +17,14 @@ const API_KEY = 'mp_tv_api';
 function read(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
 function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {
+  } catch {
     /* storage unavailable: the in-memory key below still prevents a repeat */
   }
 }
