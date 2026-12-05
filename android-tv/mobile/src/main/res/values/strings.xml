@@ -26,6 +26,10 @@
     <string name="allow_exact_alarms">Allow exact alarms</string>
     <string name="save_alerts">Save &amp; schedule alerts</string>
     <string name="test_alert">Send a test alert</string>
+    <string name="trial_help">Isha trial: sets a real alarm a few minutes from now using your Isha alert style and Adhan file, the same path a live prayer uses. Close the app and lock the phone to test it properly.</string>
+    <string name="trial_minutes">Minutes from now</string>
+    <string name="trial_isha">Start Isha trial</string>
+    <string name="battery_settings">Battery settings (set to Unrestricted)</string>
     <string name="today_heading">Today’s prayer times</string>
     <string name="offline_note">Once saved, prayer times and alerts are generated on this phone for 35 days. No internet connection or Masjid Pulse account is needed. Android battery policies can still affect delivery if permissions are denied.</string>
     <string name="credits">Masjid Pulse is Designed &amp; Developed by AG TECH.\nMasjid Pulse is Donated by AHMED GORSE WAQAF.</string>

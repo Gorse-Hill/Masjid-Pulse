@@ -13,6 +13,16 @@ class AlertReceiver : BroadcastReceiver() {
                 val settings = AlertPreferences(context).load()
                 val prayer = PrayerKey.valueOf(intent.getStringExtra(AlertScheduler.EXTRA_PRAYER)!!)
                 val preference = settings.alerts[prayer] ?: return@Thread
+                if (intent.getBooleanExtra(AlertScheduler.EXTRA_TRIAL, false)) {
+                    val trial = PrayerEvent(
+                        "trial",
+                        prayer,
+                        intent.getLongExtra(AlertScheduler.EXTRA_TRIGGER, System.currentTimeMillis()),
+                        settings.timezone,
+                    )
+                    NotificationHelper.deliver(context, trial, preference.mode, test = true)
+                    return@Thread
+                }
                 if (!settings.configured || !preference.enabled) return@Thread
                 val event = PrayerEvent(
                     intent.getStringExtra(AlertScheduler.EXTRA_DATE)!!,

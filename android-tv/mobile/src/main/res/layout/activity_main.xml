@@ -220,6 +220,31 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/test_alert" />
+            <TextView
+                style="@style/PulseBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/trial_help" />
+            <EditText
+                android:id="@+id/trial_minutes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/trial_minutes"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:text="1" />
+            <Button
+                android:id="@+id/trial_isha"
+                style="@style/PulseButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/trial_isha" />
+            <Button
+                android:id="@+id/battery_settings"
+                style="@style/PulseButton.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/battery_settings" />
         </LinearLayout>
 
         <LinearLayout style="@style/PulseCard">

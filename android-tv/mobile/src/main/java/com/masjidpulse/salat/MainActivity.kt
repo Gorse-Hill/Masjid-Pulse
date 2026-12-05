@@ -96,6 +96,8 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.allow_exact_alarms).setOnClickListener { requestExactAlarms() }
         findViewById<Button>(R.id.save_alerts).setOnClickListener { saveAndSchedule() }
         findViewById<Button>(R.id.test_alert).setOnClickListener { sendTestAlert() }
+        findViewById<Button>(R.id.trial_isha).setOnClickListener { scheduleIshaTrial() }
+        findViewById<Button>(R.id.battery_settings).setOnClickListener { openBatterySettings() }
     }
 
     private fun populate(settings: SalatSettings) {
@@ -193,6 +195,39 @@ class MainActivity : Activity() {
             val prayer = enabled.key.displayName.lowercase()
             toast(if (playsAdhan) "Test $prayer Adhan playback started" else "Test $prayer notification sent")
         }.onFailure { toast(it.message ?: "Check your settings first") }
+    }
+
+    private fun scheduleIshaTrial() {
+        val minutes = edit(R.id.trial_minutes).text.toString().trim().toIntOrNull()
+        if (minutes == null || minutes !in 1..1440) {
+            toast("Enter the number of minutes from now (1 to 1440)")
+            return
+        }
+        runCatching { readSettings(configured = true) }.onSuccess { settings ->
+            val mode = settings.alerts[PrayerKey.ISHA]?.mode ?: AlertMode.SOUND
+            val playsAdhan = mode == AlertMode.ADHAN && !settings.adhanUri.isNullOrBlank()
+            if (!playsAdhan && !notificationsAllowed()) {
+                toast("Allow notifications before scheduling a trial")
+                return@onSuccess
+            }
+            preferences.save(settings)
+            val triggerAt = AlertScheduler.scheduleTrial(this, PrayerKey.ISHA, minutes)
+            val clock = timeFormatter.format(Instant.ofEpochMilli(triggerAt).atZone(ZoneId.of(settings.timezone)))
+            toast("Isha trial set for $clock (${mode.label}). Lock the phone and wait.")
+        }.onFailure { toast(it.message ?: "Check your settings first") }
+    }
+
+    private fun openBatterySettings() {
+        runCatching {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }.onFailure {
+            runCatching {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(Uri.parse("package:$packageName")),
+                )
+            }.onFailure { toast("Open Settings > Battery and set Masjid Pulse to Unrestricted") }
+        }
     }
 
     private fun notificationsAllowed(): Boolean {
