@@ -54,7 +54,7 @@ export function createAdhanPlayer() {
     try {
       el = new Audio();
       el.preload = 'auto';
-    } catch (e) {
+    } catch {
       el = null;
     }
     return el;
@@ -72,7 +72,7 @@ export function createAdhanPlayer() {
         const result = a.play();
         if (result && typeof result.catch === 'function') result.catch(function () {});
         return true;
-      } catch (e) {
+      } catch {
         return false;
       }
     },
@@ -80,7 +80,7 @@ export function createAdhanPlayer() {
       if (!el) return;
       try {
         el.pause();
-      } catch (e) {
+      } catch {
         /* nothing to stop */
       }
     },
