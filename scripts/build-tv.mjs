@@ -21,7 +21,7 @@ export const TV_BUNDLE = path.join(root, 'public/tv/app.js');
 /** Returns the ES5 bundle source. Writes it to public/tv/app.js unless write === false. */
 export async function buildTv({ write = true, minify = true } = {}) {
   const modern = await build({
-    entryPoints: [path.join(root, 'src/tv/tv.js')],
+    entryPoints: [path.join(root, 'src/tv/entry.js')],
     bundle: true,
     format: 'esm',
     target: 'es2020',
