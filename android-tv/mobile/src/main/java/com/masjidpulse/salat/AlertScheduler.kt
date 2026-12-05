@@ -13,6 +13,7 @@ object AlertScheduler {
     const val EXTRA_DATE = "date"
     const val EXTRA_PRAYER = "prayer"
     const val EXTRA_TRIGGER = "trigger"
+    const val EXTRA_TRIAL = "trial"
 
     data class Result(val count: Int, val exact: Boolean)
 
@@ -49,6 +50,40 @@ object AlertScheduler {
         }
         preferences.saveScheduledIds(events.map { it.id }.toSet())
         return Result(events.size, exact)
+    }
+
+    /**
+     * Schedules a one-off trial of the real alert path (same alarm, receiver, notification
+     * channel and Adhan playback as a live prayer) a few minutes from now.
+     */
+    fun scheduleTrial(context: Context, prayer: PrayerKey, minutes: Int): Long {
+        val appContext = context.applicationContext
+        val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val triggerAt = System.currentTimeMillis() + minutes.coerceIn(1, 1440) * 60_000L
+        val operation = trialIntent(appContext, prayer, triggerAt)
+        if (exactAllowed(alarmManager)) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
+        }
+        return triggerAt
+    }
+
+    private fun trialIntent(context: Context, prayer: PrayerKey, triggerAt: Long): PendingIntent {
+        val intent = Intent(context, AlertReceiver::class.java).apply {
+            action = ACTION_PRAYER_ALERT
+            data = Uri.parse("masjidpulse://salat/trial/${prayer.name}")
+            putExtra(EXTRA_DATE, "trial")
+            putExtra(EXTRA_PRAYER, prayer.name)
+            putExtra(EXTRA_TRIGGER, triggerAt)
+            putExtra(EXTRA_TRIAL, true)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            "trial:${prayer.name}".hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     fun cancelAll(context: Context) {
