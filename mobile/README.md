@@ -16,7 +16,9 @@ flutter run
 
 - `lib/main.dart` — entry point
 - `lib/app.dart` — MaterialApp
-- `lib/features/home/home_screen.dart` — select mosque + enable alerts
+- `lib/features/salat/salat_screen.dart` — Salat Alert: location, method, per-prayer alerts, test alert
+- `lib/services/salat_alerts.dart` — on-device schedule (60 alerts, refreshed on every app open)
+- `lib/features/home/home_screen.dart` — select mosque (opened from the mosque icon)
 - `lib/data/models/display_snapshot.dart` — snapshot model
 - `lib/services/snapshot_client.dart` — fetches snapshot
 
