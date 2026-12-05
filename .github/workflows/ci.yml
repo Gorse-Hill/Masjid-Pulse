@@ -111,6 +111,8 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -157,3 +159,11 @@ jobs:
             android-tv-runtime-results.txt
             runtime-evidence/**
           if-no-files-found: warn
+      - name: Publish phone app to the phone-latest release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-tv/mobile/build/outputs/apk/debug/*.apk salat-alert.apk
+          gh release view phone-latest >/dev/null 2>&1 || gh release create phone-latest --title "Salat Alert phone app" --notes "Newest Salat Alert Android phone app. Open this page on the phone and tap salat-alert.apk to download it." --latest=false
+          gh release upload phone-latest salat-alert.apk --clobber
