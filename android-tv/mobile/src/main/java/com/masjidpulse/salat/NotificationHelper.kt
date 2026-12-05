@@ -16,7 +16,7 @@ import java.util.TimeZone
 
 object NotificationHelper {
     private const val SILENT_CHANNEL = "salat_silent_v1"
-    private const val SOUND_CHANNEL = "salat_sound_v1"
+    private const val SOUND_CHANNEL = "salat_sound_v2"
     private const val ADHAN_CHANNEL = "salat_adhan_v1"
     const val ADHAN_NOTIFICATION_ID = 8142
     const val ACTION_STOP_ADHAN = "com.masjidpulse.salat.STOP_ADHAN"
@@ -36,10 +36,17 @@ object NotificationHelper {
             context.getString(R.string.channel_sound),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
+            // Alarm usage follows the alarm volume and is not muted by the quiet notification
+            // volume many phones ship with, so a prayer alert is actually heard.
             setSound(
-                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build(),
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
             )
+            enableVibration(true)
         }
         val adhan = NotificationChannel(
             ADHAN_CHANNEL,

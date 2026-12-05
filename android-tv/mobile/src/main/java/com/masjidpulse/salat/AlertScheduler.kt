@@ -33,20 +33,7 @@ object AlertScheduler {
         val exact = exactAllowed(alarmManager)
         events.forEach { event ->
             val operation = pendingIntent(appContext, event, PendingIntent.FLAG_UPDATE_CURRENT)
-            if (exact) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    event.triggerAtMillis,
-                    operation,
-                )
-            } else {
-                // Graceful fallback: Android may delay this alert until a maintenance window.
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    event.triggerAtMillis,
-                    operation,
-                )
-            }
+            setClockAlarm(appContext, alarmManager, event.triggerAtMillis, operation)
         }
         preferences.saveScheduledIds(events.map { it.id }.toSet())
         return Result(events.size, exact)
@@ -61,12 +48,28 @@ object AlertScheduler {
         val alarmManager = appContext.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val triggerAt = System.currentTimeMillis() + minutes.coerceIn(1, 1440) * 60_000L
         val operation = trialIntent(appContext, prayer, triggerAt)
-        if (exactAllowed(alarmManager)) {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
-        } else {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
-        }
+        setClockAlarm(appContext, alarmManager, triggerAt, operation)
         return triggerAt
+    }
+
+    /**
+     * Uses the alarm-clock alarm type, the one the system clock app uses. Android and Samsung
+     * battery management treat it as user-visible, so it fires on time in Doze and with the
+     * phone locked, where ordinary exact alarms can be held back.
+     */
+    private fun setClockAlarm(
+        context: Context,
+        alarmManager: AlarmManager,
+        triggerAt: Long,
+        operation: PendingIntent,
+    ) {
+        val show = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, show), operation)
     }
 
     private fun trialIntent(context: Context, prayer: PrayerKey, triggerAt: Long): PendingIntent {
