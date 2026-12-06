@@ -86,6 +86,7 @@ Demo login after seeding: `demo@masjidpulse.local` / `demo-password-123` (local 
 - Admin PWA: registration, prayer settings, iqamah editor, announcements, slides, devices, TV status and emergency pause.
 - TV display on Fly, including countdowns, Jumu'ah, announcement, fundraising and adhkar slides, and the Adhan audio files (Makkah Fajr and a regular Adhan).
 - Android TV app and Android Salat Alert phone app. Alerts ring with the phone locked on a Samsung Galaxy A02, and the Isha trial button and battery settings shortcut are in the app.
+- Flutter app in `mobile/`: on-device prayer calculator, mosque finder (`/api/public/mosques`) and public snapshot client (`/mosques/:id/snapshot`), exercised by the Athan parity job in CI.
 - iPhone web page at `/phone/`: times, alerts while open, Qibla with the Turn on compass button.
 - CI, automatic Fly deploys and the phone app release page.
 
