@@ -215,7 +215,7 @@ async function startCompass() {
           'Compass was not allowed. Close the page, reopen it and tap Turn on compass, then choose Allow.';
         return;
       }
-    } catch (err) {
+    } catch {
       $('qibla-text').textContent = 'Compass could not start. Open this page in Safari and try again.';
       return;
     }
