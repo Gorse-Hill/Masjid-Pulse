@@ -162,3 +162,12 @@ button {
   line-height: 2;
   font-family: 'Noto Naskh Arabic', 'Traditional Arabic', serif;
 }
+.qibla button {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #01534a;
+  color: #fff;
+  font-weight: 700;
+}
