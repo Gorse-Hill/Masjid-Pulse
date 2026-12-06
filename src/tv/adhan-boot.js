@@ -30,6 +30,7 @@ function write(key, value) {
 }
 
 const choice = new URLSearchParams(location.search).get('audio');
+const preview = new URLSearchParams(location.search).get('preview') === '1';
 if (choice === 'on' || choice === 'off') write(KEY_AUDIO, choice);
 
 const apiFromQuery = new URLSearchParams(location.search).get('api');
@@ -37,6 +38,13 @@ const API = String(apiFromQuery || read(API_KEY) || '').replace(/\/+$/, '');
 const mediaUrl = (url) => (url && url.charAt(0) === '/' ? API + url : url);
 
 const player = createAdhanPlayer();
+
+// Preview mode (admin Test Adhan button): play once immediately.
+if (preview) {
+  const settings = audioSettings(null, 'on');
+  player.play(mediaUrl(adhanSourceFor('fajr')), settings.volume);
+}
+
 let lastKey = read(KEY_PLAYED) || '';
 
 function dueAdhan(snapshot, now) {
