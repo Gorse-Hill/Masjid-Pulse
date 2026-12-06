@@ -135,6 +135,18 @@ object NotificationHelper {
             )
             builder.setDeleteIntent(stop)
         }
+        // Wake the screen for alarm and Adhan so the worshipper sees the prayer time.
+        if (mode == AlertMode.SOUND || mode == AlertMode.ADHAN) {
+            val fullScreen = PendingIntent.getActivity(
+                context,
+                2,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.setFullScreenIntent(fullScreen, true)
+        }
         return builder.build()
     }
 

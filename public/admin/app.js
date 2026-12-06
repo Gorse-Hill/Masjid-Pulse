@@ -336,6 +336,8 @@ async function renderToday() {
         .join('')}
       </tbody></table>`
       }
+      <p style="margin-top:12px"><button id="test-adhan" class="secondary">Test Adhan on TV</button>
+      <span class="muted"> Opens the TV display with audio on and plays the Adhan once for testing.</span></p>
     </div>
     ${
       atLeast('admin')
@@ -346,6 +348,8 @@ async function renderToday() {
     }
   `;
   wireVerifyBanner();
+  const testBtn = $('#test-adhan');
+  if (testBtn) testBtn.onclick = () => window.open('/tv/?audio=on&preview=1', '_blank');
   $('#publish').onclick = guard(async () => {
     const out = await api(mpath('/publish'), { method: 'POST' });
     toast(`Published version ${out.version}`);
