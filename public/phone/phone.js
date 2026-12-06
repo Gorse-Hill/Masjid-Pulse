@@ -192,12 +192,41 @@ $('enable').addEventListener('click', async () => {
 if ('Notification' in window && Notification.permission === 'granted') {
   $('status').textContent = 'Alerts are on.';
 }
-if (window.DeviceOrientationEvent) {
-  window.addEventListener('deviceorientation', (e) => {
-    if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
-    else if (typeof e.alpha === 'number') heading = (360 - e.alpha) % 360;
-    showQibla();
-  });
+function onOrientation(e) {
+  if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
+  else if (typeof e.alpha === 'number' && (e.absolute || e.type === 'deviceorientationabsolute')) {
+    heading = (360 - e.alpha) % 360;
+  } else return;
+  $('compass-on').hidden = true;
+  showQibla();
+}
+
+async function startCompass() {
+  if (!window.DeviceOrientationEvent) {
+    $('qibla-text').textContent = 'This browser has no compass. Face ' + $('qibla-deg').textContent + ' from north.';
+    return;
+  }
+  const ask = DeviceOrientationEvent.requestPermission;
+  if (typeof ask === 'function') {
+    try {
+      const answer = await ask.call(DeviceOrientationEvent);
+      if (answer !== 'granted') {
+        $('qibla-text').textContent =
+          'Compass was not allowed. Close the page, reopen it and tap Turn on compass, then choose Allow.';
+        return;
+      }
+    } catch (err) {
+      $('qibla-text').textContent = 'Compass could not start. Open this page in Safari and try again.';
+      return;
+    }
+  }
+  window.addEventListener('deviceorientationabsolute', onOrientation);
+  window.addEventListener('deviceorientation', onOrientation);
+}
+
+$('compass-on').addEventListener('click', startCompass);
+if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') {
+  startCompass();
 }
 
 locate().catch(() => {
