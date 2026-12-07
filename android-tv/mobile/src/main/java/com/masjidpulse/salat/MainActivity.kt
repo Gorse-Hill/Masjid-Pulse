@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
 import android.provider.Settings
+import android.view.KeyEvent
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -40,6 +41,8 @@ class MainActivity : Activity() {
     private val countdown = object : Runnable {
         override fun run() {
             renderNextPrayer()
+            findViewById<Button>(R.id.stop_adhan_now).visibility =
+                if (AdhanPlaybackService.playing) android.view.View.VISIBLE else android.view.View.GONE
             handler.postDelayed(this, 1000)
         }
     }
@@ -52,6 +55,30 @@ class MainActivity : Activity() {
         buildPrayerRows()
         wireControls()
         populate(preferences.load())
+        stopAdhanIfAsked(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        stopAdhanIfAsked(intent)
+    }
+
+    private fun stopAdhanIfAsked(intent: Intent?) {
+        if (intent?.getBooleanExtra(NotificationHelper.EXTRA_STOP_ADHAN, false) == true) {
+            intent.removeExtra(NotificationHelper.EXTRA_STOP_ADHAN)
+            AdhanPlaybackService.stop(this)
+        }
+    }
+
+    // A volume key press silences a playing Adhan, and still changes the volume as usual.
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if ((keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) &&
+            AdhanPlaybackService.playing
+        ) {
+            AdhanPlaybackService.stop(this)
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onResume() {
@@ -89,6 +116,10 @@ class MainActivity : Activity() {
     }
 
     private fun wireControls() {
+        findViewById<Button>(R.id.stop_adhan_now).setOnClickListener {
+            AdhanPlaybackService.stop(this)
+            it.visibility = android.view.View.GONE
+        }
         findViewById<Button>(R.id.use_location).setOnClickListener { requestLocation() }
         findViewById<Button>(R.id.find_city).setOnClickListener { findCity() }
         findViewById<Button>(R.id.select_adhan).setOnClickListener { chooseAdhan() }
