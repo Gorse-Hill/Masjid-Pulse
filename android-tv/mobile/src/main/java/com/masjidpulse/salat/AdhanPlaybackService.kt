@@ -14,6 +14,20 @@ import android.os.PowerManager
 class AdhanPlaybackService : Service() {
     private var player: MediaPlayer? = null
 
+    companion object {
+        /** True while an Adhan is playing, so the app can show a Stop button. */
+        @Volatile
+        var playing: Boolean = false
+            private set
+
+        fun stop(context: android.content.Context) {
+            context.startService(
+                Intent(context, AdhanPlaybackService::class.java)
+                    .setAction(NotificationHelper.ACTION_STOP_ADHAN),
+            )
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -65,7 +79,10 @@ class AdhanPlaybackService : Service() {
                     .build(),
             )
             setWakeMode(this@AdhanPlaybackService, PowerManager.PARTIAL_WAKE_LOCK)
-            setOnPreparedListener { start() }
+            setOnPreparedListener {
+                start()
+                playing = true
+            }
             setOnCompletionListener {
                 stopSelf()
             }
@@ -91,6 +108,7 @@ class AdhanPlaybackService : Service() {
     }
 
     override fun onDestroy() {
+        playing = false
         player?.runCatching {
             if (isPlaying) stop()
             release()

@@ -20,6 +20,7 @@ object NotificationHelper {
     private const val ADHAN_CHANNEL = "salat_adhan_v1"
     const val ADHAN_NOTIFICATION_ID = 8142
     const val ACTION_STOP_ADHAN = "com.masjidpulse.salat.STOP_ADHAN"
+    const val EXTRA_STOP_ADHAN = "stop_adhan"
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -103,6 +104,8 @@ object NotificationHelper {
             0,
             Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                // Tapping the Adhan notification opens the app and silences the Adhan.
+                if (mode == AlertMode.ADHAN) putExtra(EXTRA_STOP_ADHAN, true)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
